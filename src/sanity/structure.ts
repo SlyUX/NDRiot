@@ -40,7 +40,15 @@ export const structure: StructureResolver = (S) =>
   S.list()
     .title('Content')
     .items([
-      // The approval queue — every unpublished draft, across all types.
+      // The approval queue — every document with unpublished changes, across
+      // all types: brand-new drafts AND published docs with pending edits.
+      //
+      // Filter on `_originalId`, NOT `_id`. Studio document lists run under the
+      // `drafts` perspective, which normalizes ids back to their published form
+      // (`drafts.foo` → `foo`), so `_id in path("drafts.**")` matches nothing.
+      // The perspective exposes the raw id as `_originalId`, which keeps the
+      // `drafts.` prefix — so filtering it is what surfaces the drafts. (Verified
+      // against the live dataset: `_id` → 0 matches, `_originalId` → every draft.)
       S.listItem()
         .id('pendingReview')
         .title('Pending review')
@@ -49,7 +57,7 @@ export const structure: StructureResolver = (S) =>
             .id('pendingReview')
             .title('Pending review')
             .apiVersion('2024-10-01')
-            .filter('_id in path("drafts.**")'),
+            .filter('_originalId in path("drafts.**")'),
         ),
 
       S.divider(),
