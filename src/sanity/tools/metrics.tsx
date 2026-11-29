@@ -16,10 +16,11 @@ import { apiVersion } from "../env";
  * via the same admin session (`withConfig`). Every count fails soft to null.
  *
  * The ND Noise subscriber count is the one figure that can't come from Sanity —
- * it needs MailerLite's server API key. We fetch it from `/api/studio/noise-count`,
- * forwarding this Studio session's Sanity token so that endpoint can confirm we're
- * a project member (no separate ND Riot / Google login). If the token isn't
- * available, it falls back to null (shown as "—").
+ * it needs MailerLite's server API key. We fetch it from `/api/studio/noise-count`
+ * (same origin as the Studio), which gates on the ND Riot admin session. The
+ * browser sends that cookie automatically; if you're not signed in to ND Riot it
+ * falls back to null (shown as "—"). (A cookie-auth Studio exposes no Sanity
+ * token to forward, so admin-session auth is what actually works here.)
  */
 
 interface Counts {
@@ -110,14 +111,12 @@ function MetricsView() {
       }
     };
     // ND Noise subscribers come from MailerLite (server key only), via our
-    // endpoint. Forward the Studio session token so it can verify project
-    // membership; if the token isn't exposed to the browser client, skip it.
+    // same-origin endpoint, which gates on the ND Riot admin session. The admin
+    // cookie is sent automatically; a non-admin / signed-out caller gets null.
     const subscriberCount = async (): Promise<number | null> => {
-      const token = pub.config().token;
-      if (!token) return null;
       try {
         const res = await fetch("/api/studio/noise-count", {
-          headers: { authorization: `Bearer ${token}` },
+          credentials: "include",
         });
         if (!res.ok) return null;
         const body: { ok?: boolean; subscribers?: number | null } = await res.json();
