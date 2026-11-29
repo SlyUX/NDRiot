@@ -1,5 +1,11 @@
 import type { StructureResolver } from 'sanity/structure'
 
+import {
+  folderBadge,
+  pendingReviewBadge,
+  typeBadge,
+} from './pending-count-badge'
+
 /**
  * Production Studio sidebar — grouped to mirror the site's own IA instead of
  * one flat alphabetical type list.
@@ -24,11 +30,16 @@ import type { StructureResolver } from 'sanity/structure'
 
 type S = Parameters<StructureResolver>[0]
 
-/** A folder of document types, titled, drilling into each type's own list. */
+/**
+ * A folder of document types, titled, drilling into each type's own list.
+ * The icon slot carries a live count of pending drafts across the folder's
+ * types (falls back to the plain folder glyph when there are none).
+ */
 const folder = (S: S, id: string, title: string, types: string[]) =>
   S.listItem()
     .id(id)
     .title(title)
+    .icon(folderBadge(types))
     .child(
       S.list()
         .id(id)
@@ -52,6 +63,7 @@ export const structure: StructureResolver = (S) =>
       S.listItem()
         .id('pendingReview')
         .title('Pending review')
+        .icon(pendingReviewBadge())
         .child(
           S.documentList()
             .id('pendingReview')
@@ -68,7 +80,7 @@ export const structure: StructureResolver = (S) =>
         'organization',
         'update',
       ]),
-      S.documentTypeListItem('book').title('Comics'),
+      S.documentTypeListItem('book').title('Comics').icon(typeBadge(['book'])),
       folder(S, 'strips', 'Strips', ['strip', 'stripSeries']),
       folder(S, 'editorial', 'Editorial', ['column', 'interview']),
       folder(S, 'downloads', 'Downloads & Resources', [
@@ -82,7 +94,7 @@ export const structure: StructureResolver = (S) =>
         'conventionAppearance',
         'venueRating',
       ]),
-      S.documentTypeListItem('media').title('Press & Media'),
+      S.documentTypeListItem('media').title('Press & Media').icon(typeBadge(['media'])),
       folder(S, 'home', 'Home & Discovery', ['homepageFeature', 'hubPage']),
 
       S.divider(),
