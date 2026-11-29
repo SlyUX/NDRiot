@@ -22,9 +22,11 @@ export const dynamic = "force-dynamic";
  * hash of the email in the private ndriot_auth dataset (reader-client); the
  * newsletter email goes straight to MailerLite and is never stored by us
  * (lib/mailerlite.ts); contact goes out via Resend (actions/contact.ts);
- * analytics is Vercel Analytics (root layout).
+ * analytics is Vercel Analytics plus — when NEXT_PUBLIC_GA_ID is set — Google
+ * Analytics 4 (root layout). The GA disclosures below are gated on that same
+ * var so the policy matches what's actually running.
  */
-const LAST_UPDATED = "August 17, 2026";
+const LAST_UPDATED = "November 28, 2026";
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSiteSettings();
@@ -39,6 +41,9 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function PrivacyPage() {
   const settings = await getSiteSettings();
   const name = settings.siteTitle;
+  // Disclose Google Analytics only when it's actually configured (same gate as
+  // the root layout), so the policy never over- or under-states what runs.
+  const gaEnabled = Boolean(process.env.NEXT_PUBLIC_GA_ID);
 
   return (
     <Section
@@ -150,6 +155,14 @@ export default async function PrivacyPage() {
               analytics (it doesn&rsquo;t build a personal profile of you or
               track you across other sites).
             </li>
+            {gaEnabled && (
+              <li>
+                <strong>Google Analytics</strong> — aggregate traffic
+                measurement (which pages are visited, and roughly from where).
+                It sets a first-party analytics cookie; we keep Google&rsquo;s
+                advertising and cross-site signals turned off.
+              </li>
+            )}
             <li>
               <strong>MailerLite</strong> — the newsletter.
             </li>
@@ -168,8 +181,11 @@ export default async function PrivacyPage() {
           </SectionHeading>
           <p className="text-foreground/85">
             When you sign in we set a single session cookie — an encrypted token
-            that keeps you logged in. We don&rsquo;t use advertising or
-            cross-site tracking cookies.
+            that keeps you logged in.
+            {gaEnabled
+              ? " Google Analytics also sets a first-party analytics cookie to measure site traffic."
+              : ""}{" "}
+            We don&rsquo;t use advertising or cross-site tracking cookies.
           </p>
         </section>
 
