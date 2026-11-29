@@ -4,6 +4,7 @@ import Link from "next/link";
 import { JsonLd } from "@/components/json-ld";
 import { SectionHeading } from "@/components/section-heading";
 import { Section } from "@/components/ui/section";
+import { gaEnabled } from "@/lib/analytics";
 import { pageMetadata } from "@/lib/page-metadata";
 import { getSiteSettings } from "@/lib/site-settings";
 import { breadcrumbSchema, jsonLdGraph } from "@/lib/structured-data";
@@ -22,9 +23,9 @@ export const dynamic = "force-dynamic";
  * hash of the email in the private ndriot_auth dataset (reader-client); the
  * newsletter email goes straight to MailerLite and is never stored by us
  * (lib/mailerlite.ts); contact goes out via Resend (actions/contact.ts);
- * analytics is Vercel Analytics plus — when NEXT_PUBLIC_GA_ID is set — Google
- * Analytics 4 (root layout). The GA disclosures below are gated on that same
- * var so the policy matches what's actually running.
+ * analytics is Vercel Analytics plus — on the production deployment — Google
+ * Analytics 4 (root layout). The GA disclosures below share the layout's
+ * `gaEnabled` flag (@/lib/analytics) so the policy matches what's running.
  */
 const LAST_UPDATED = "November 28, 2026";
 
@@ -41,9 +42,8 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function PrivacyPage() {
   const settings = await getSiteSettings();
   const name = settings.siteTitle;
-  // Disclose Google Analytics only when it's actually configured (same gate as
-  // the root layout), so the policy never over- or under-states what runs.
-  const gaEnabled = Boolean(process.env.NEXT_PUBLIC_GA_ID);
+  // `gaEnabled` (from @/lib/analytics) is the same flag the root layout uses to
+  // load GA, so this discloses it exactly when it's actually running.
 
   return (
     <Section

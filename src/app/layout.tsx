@@ -4,6 +4,7 @@ import { Analytics } from '@vercel/analytics/next'
 import { GoogleAnalytics } from '@next/third-parties/google'
 import { Geist, Permanent_Marker } from 'next/font/google'
 
+import { GA_MEASUREMENT_ID, gaEnabled } from '@/lib/analytics'
 import { cn } from '@/lib/utils'
 import { getSiteSettings } from '@/lib/site-settings'
 import { SITE_URL } from '@/lib/site-url'
@@ -59,20 +60,15 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  // GA4 loads only when a measurement id is configured, so local/preview builds
-  // without it never send. Set NEXT_PUBLIC_GA_ID in Vercel (and .env.local to
-  // test). The privacy page gates its GA disclosure on the same var, so policy
-  // and behavior turn on together. Keep Google Signals/ads features OFF in the
-  // GA admin — the policy promises no advertising/cross-site cookies.
-  const gaId = process.env.NEXT_PUBLIC_GA_ID
-
   return (
     <html lang="en" className={cn('font-sans', geist.variable, permanentMarker.variable)}>
       <body className="min-h-screen antialiased">
         {children}
         {/* Vercel Analytics — cookieless, aggregate traffic, no per-user tracking. */}
         <Analytics />
-        {gaId ? <GoogleAnalytics gaId={gaId} /> : null}
+        {/* GA4 — production deployment only (see @/lib/analytics). The privacy
+            page discloses it under the same flag so the two can't drift. */}
+        {gaEnabled ? <GoogleAnalytics gaId={GA_MEASUREMENT_ID} /> : null}
       </body>
     </html>
   )
