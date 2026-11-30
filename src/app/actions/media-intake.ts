@@ -7,6 +7,7 @@ import { uploadImageFile } from '@/lib/intake/uploads'
 import { fetchFeed } from '@/lib/feed-parse'
 import { INTAKE_MEDIA_IDS_QUERY } from '@/lib/queries'
 import { auth } from '@/auth'
+import { contactInbox } from '@/lib/notify-email'
 import { subscribeToNewsletter } from '@/lib/mailerlite'
 import { ownsDoc, recordOwnership } from '@/sanity/ownership-client'
 import { getWriteClient } from '@/sanity/write-client'
@@ -227,8 +228,8 @@ async function notifyTeam(input: {
 }): Promise<void> {
   const apiKey = process.env.RESEND_API_KEY
   const from = process.env.CONTACT_FROM
-  const to = process.env.CONTACT_INBOX
-  if (!apiKey || !from || !to) return
+  const to = contactInbox()
+  if (!apiKey || !from || to.length === 0) return
 
   const lines = [
     input.isUpdate ? `Media update: ${input.name}` : `New media outlet: ${input.name}`,
@@ -245,7 +246,7 @@ async function notifyTeam(input: {
       headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
         from,
-        to: [to],
+        to,
         reply_to: input.email,
         subject: `[ND Riot] ${input.isUpdate ? 'Media update' : 'New media'}: ${input.name}`,
         text: lines.join('\n'),

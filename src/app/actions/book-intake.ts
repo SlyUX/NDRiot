@@ -21,7 +21,7 @@ import {
   toPortableText,
 } from '@/lib/intake/mapping'
 import { uploadImageFile } from '@/lib/intake/uploads'
-import { fillTokens, sendEmail } from '@/lib/notify-email'
+import { contactInbox, fillTokens, sendEmail } from '@/lib/notify-email'
 import { INTAKE_BOOK_IDS_QUERY } from '@/lib/queries'
 import { getSiteSettings, type NotificationsSettings } from '@/lib/site-settings'
 import { auth } from '@/auth'
@@ -336,8 +336,8 @@ async function notifyTeam(input: {
 }): Promise<void> {
   const apiKey = process.env.RESEND_API_KEY
   const from = process.env.CONTACT_FROM
-  const to = process.env.CONTACT_INBOX
-  if (!apiKey || !from || !to) return
+  const to = contactInbox()
+  if (!apiKey || !from || to.length === 0) return
 
   const lines = [
     input.isUpdate ? `Book update: ${input.title}` : `New book: ${input.title}`,
@@ -354,7 +354,7 @@ async function notifyTeam(input: {
       headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
         from,
-        to: [to],
+        to,
         reply_to: input.email,
         subject: `[ND Riot] ${input.isUpdate ? 'Book update' : 'New book'}: ${input.title}`,
         text: lines.join('\n'),

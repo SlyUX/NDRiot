@@ -1064,12 +1064,12 @@ export function BookIntakeForm({
 
         <ReviewNotice copy={reviewNotice} variant="compact" />
 
+        {summary}
+
         <Button type="submit" size="lg" disabled={pending} className="font-black tracking-wide uppercase">
           {pending && <Spinner />}
           {copy.submitLabel}
         </Button>
-
-        {summary}
       </form>
     </>
   )

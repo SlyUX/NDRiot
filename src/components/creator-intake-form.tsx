@@ -994,6 +994,8 @@ export function CreatorIntakeForm({
 
         <ReviewNotice copy={reviewNotice} variant="compact" />
 
+        {summary}
+
         <Button
           type="submit"
           size="lg"
@@ -1003,8 +1005,6 @@ export function CreatorIntakeForm({
           {pending && <Spinner />}
           {copy.submitLabel}
         </Button>
-
-        {summary}
       </form>
     </>
   );

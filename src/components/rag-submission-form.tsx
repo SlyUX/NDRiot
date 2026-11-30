@@ -234,12 +234,12 @@ export function RagSubmissionForm({
         {errors.samples && <p className="text-destructive text-xs">{errors.samples}</p>}
       </div>
 
+      {summary}
+
       <Button type="submit" size="lg" disabled={pending} className="font-black tracking-wide uppercase">
         {pending && <Spinner />}
         {copy.button}
       </Button>
-
-      {summary}
     </form>
   )
 }

@@ -23,9 +23,9 @@ import type { FormErrorsSettings } from "@/lib/site-settings";
  * The client check only flags fields the server also treats as mandatory — it
  * must never block a submit the server would accept.
  *
- * On error the reader is left where they are — the summary sits right under the
- * submit button they just pressed — while keyboard/screen-reader focus moves to
- * it silently. On success the form is replaced by a short confirmation, which
+ * On error the reader is left where they are — the summary sits right above the
+ * submit button they just pressed, taking the button's place in view — while
+ * keyboard/screen-reader focus moves to it silently. On success the form is replaced by a short confirmation, which
  * scrolls to the top of the viewport (just under the sticky header) so it's the
  * first thing seen — attach the returned `successRef` to that confirmation.
  */
@@ -125,9 +125,10 @@ export function useFormErrors({
     typeof window !== "undefined" &&
     window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
-  // Keep the reader's position on error: the summary is directly under the
-  // submit button, so it's already in view. Move focus to it (role="alert"
-  // announces regardless) with preventScroll, so there is no visual jump.
+  // Keep the reader's position on error: the summary renders right above the
+  // submit button, taking its place in view, so it's already on screen. Move
+  // focus to it (role="alert" announces regardless) with preventScroll, so
+  // there is no visual jump.
   useEffect(() => {
     if (!scrollKey) return;
     headingRef.current?.focus({ preventScroll: true });

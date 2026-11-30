@@ -13,6 +13,19 @@ export function fillTokens(template: string, tokens: Record<string, string>): st
   return template.replace(/\{(\w+)\}/g, (whole, key: string) => tokens[key] ?? whole)
 }
 
+/**
+ * Team-notification recipients — the inbox(es) that get every form's arrival
+ * email. `CONTACT_INBOX` is a comma- or whitespace-separated list, so a second
+ * address can be copied in by editing the env var alone, no code change and no
+ * personal address committed to the repo. Blank entries drop out.
+ */
+export function contactInbox(): string[] {
+  return (process.env.CONTACT_INBOX ?? '')
+    .split(/[\s,]+/)
+    .map((address) => address.trim())
+    .filter(Boolean)
+}
+
 export async function sendEmail(input: {
   to: string
   subject: string

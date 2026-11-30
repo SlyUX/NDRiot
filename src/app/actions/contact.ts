@@ -2,6 +2,8 @@
 
 import { headers } from 'next/headers'
 
+import { contactInbox } from '@/lib/notify-email'
+
 /**
  * Contact form handler.
  *
@@ -103,8 +105,8 @@ export async function submitContact(
 
   const apiKey = process.env.RESEND_API_KEY
   const from = process.env.CONTACT_FROM
-  const to = process.env.CONTACT_INBOX
-  if (!apiKey || !from || !to) {
+  const to = contactInbox()
+  if (!apiKey || !from || to.length === 0) {
     // Missing config is our problem, not the sender's — do not imply their
     // message was malformed. Loud on the server so it is caught before launch.
     console.error('[contact] RESEND_API_KEY / CONTACT_FROM / CONTACT_INBOX not set')
@@ -118,7 +120,7 @@ export async function submitContact(
       headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
         from,
-        to: [to],
+        to,
         // So a plain Reply goes to the sender, not to the no-reply from-address.
         reply_to: values.email,
         subject: `[ND Riot] ${subject}`,

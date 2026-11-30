@@ -166,6 +166,10 @@ export function ContactForm({
         )}
       </div>
 
+      {/* Field problems and send-level failures both surface here, above the
+          button row, and take focus so nothing is missed on a long form. */}
+      {summary}
+
       <Button
         type="submit"
         size="lg"
@@ -175,10 +179,6 @@ export function ContactForm({
         {pending && <Spinner />}
         {copy.submitLabel}
       </Button>
-
-      {/* Field problems and send-level failures both surface here, under the
-          button row, and take focus so nothing is missed on a long form. */}
-      {summary}
     </form>
   )
 }

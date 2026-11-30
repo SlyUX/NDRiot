@@ -17,7 +17,7 @@ import {
 } from "@/lib/intake/mapping";
 import { uploadImageFile } from "@/lib/intake/uploads";
 import { fetchFeed } from "@/lib/feed-parse";
-import { fillTokens, sendEmail } from "@/lib/notify-email";
+import { contactInbox, fillTokens, sendEmail } from "@/lib/notify-email";
 import {
   INTAKE_CREATOR_IDS_QUERY,
   INTAKE_ORGANIZATIONS_QUERY,
@@ -568,8 +568,8 @@ async function notifyTeam(input: {
 }): Promise<void> {
   const apiKey = process.env.RESEND_API_KEY;
   const from = process.env.CONTACT_FROM;
-  const to = process.env.CONTACT_INBOX;
-  if (!apiKey || !from || !to) return;
+  const to = contactInbox();
+  if (!apiKey || !from || to.length === 0) return;
 
   const kind = input.isUpdate ? "update to a creator" : "new creator";
   const lines = [
@@ -593,7 +593,7 @@ async function notifyTeam(input: {
       },
       body: JSON.stringify({
         from,
-        to: [to],
+        to,
         reply_to: input.email,
         subject: `[ND Riot] ${kind}: ${input.name}`,
         text: lines.join("\n"),
