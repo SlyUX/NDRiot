@@ -7762,6 +7762,34 @@
               },
               "optional": true
             },
+            "unreadDigestSubject": {
+              "type": "objectAttribute",
+              "value": {
+                "type": "string"
+              },
+              "optional": true
+            },
+            "unreadDigestBody": {
+              "type": "objectAttribute",
+              "value": {
+                "type": "string"
+              },
+              "optional": true
+            },
+            "messageNudgeSubject": {
+              "type": "objectAttribute",
+              "value": {
+                "type": "string"
+              },
+              "optional": true
+            },
+            "messageNudgeBody": {
+              "type": "objectAttribute",
+              "value": {
+                "type": "string"
+              },
+              "optional": true
+            },
             "messageReviewedSubject": {
               "type": "objectAttribute",
               "value": {
@@ -8776,6 +8804,20 @@
               "optional": true
             },
             "mutedLabel": {
+              "type": "objectAttribute",
+              "value": {
+                "type": "string"
+              },
+              "optional": true
+            },
+            "nudgeLabel": {
+              "type": "objectAttribute",
+              "value": {
+                "type": "string"
+              },
+              "optional": true
+            },
+            "nudgeSentLabel": {
               "type": "objectAttribute",
               "value": {
                 "type": "string"

@@ -14,6 +14,7 @@ import {
   ArrowLeft,
   Bell,
   BellOff,
+  BellRing,
   Flag,
   ImagePlus,
   LogOut,
@@ -26,6 +27,7 @@ import {
   blockMessage,
   fetchThreadMessages,
   markRead,
+  nudgeMessage,
   optOutMessage,
   reportMessage,
   sendImageMessage,
@@ -276,6 +278,7 @@ function ConversationPanel({
   const markImageFailed = (key: string) =>
     setFailedImages((s) => (s.has(key) ? s : new Set(s).add(key)))
   const [muted, setMutedState] = useState(conversation.muted)
+  const [nudged, setNudged] = useState(false)
   const [pending, startTransition] = useTransition()
   const router = useRouter()
   const lastKeyRef = useRef<string | null>(
@@ -563,6 +566,20 @@ function ConversationPanel({
     })
   }
 
+  function nudge() {
+    setError(null)
+    startTransition(async () => {
+      const result = await nudgeMessage({ threadDocId: conversation.threadDocId })
+      if (result.ok) setNudged(true)
+      else setError(result.error ?? 'Something went wrong.')
+    })
+  }
+
+  // The nudge is offered only while you're the one waiting — the last message
+  // (including an optimistic send still in flight) is yours.
+  const lastMessage = messages[messages.length - 1]
+  const awaitingReply = outbox.length > 0 || (!!lastMessage && lastMessage.fromId === meId)
+
   return (
     <>
       {/* Header — back + avatar + name (+ optional collab context). Fixed at the
@@ -775,6 +792,17 @@ function ConversationPanel({
         )}
 
         <div className="text-muted-foreground mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] font-bold tracking-wide uppercase">
+          {awaitingReply && (
+            <button
+              type="button"
+              onClick={nudge}
+              disabled={pending || nudged}
+              className="hover:text-foreground focus-visible:ring-ring inline-flex items-center gap-1 transition-colors focus-visible:ring-2 focus-visible:outline-none disabled:opacity-60"
+            >
+              <BellRing aria-hidden="true" className="size-3.5" />
+              {nudged ? copy.nudgeSentLabel : copy.nudgeLabel}
+            </button>
+          )}
           <button
             type="button"
             onClick={mute}

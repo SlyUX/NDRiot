@@ -827,6 +827,12 @@ export const ADMIN_CREATORS_QUERY = defineQuery(
   `*[_type=="creator"]|order(name asc){_id,name,"slug":slug.current}`,
 );
 
+/** All media outlets (id, name, slug), alphabetical — the admin ownership tool.
+ *  Includes unpublished, so an admin can assign an as-yet-unlisted profile. */
+export const ADMIN_MEDIA_QUERY = defineQuery(
+  `*[_type=="media"]|order(name asc){_id,name,"slug":slug.current}`,
+);
+
 /* ----------------------------------------------------------------- media */
 
 /** Media outlets, for the /media card listing — alphabetical, unranked (§3). */

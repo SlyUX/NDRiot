@@ -486,6 +486,10 @@ export type MessagingSettings = {
   muteLabel: string;
   unmuteLabel: string;
   mutedLabel: string;
+  /** The sender's "nudge" control, shown only in an awaiting-reply conversation
+   *  — emails the recipient once a month per conversation. */
+  nudgeLabel: string;
+  nudgeSentLabel: string;
   /** The nudge shown right after you follow a creator. Token: {name}. */
   followNudge: string;
   /** /me notification preferences (opt-out email toggles). */
@@ -662,6 +666,12 @@ export type NotificationsSettings = {
   messageAcceptedBody: string;
   messageDeclinedSubject: string;
   messageDeclinedBody: string;
+  /** Unread-message notifications: the 7-day auto digest, and the immediate
+   *  sender nudge. Both reach the recipient; opt-out is the message-email pref. */
+  unreadDigestSubject: string;
+  unreadDigestBody: string;
+  messageNudgeSubject: string;
+  messageNudgeBody: string;
   /** Moderation: admin-initiated review → both participants; report outcome → reporter. */
   messageReviewedSubject: string;
   messageReviewedBody: string;
@@ -1296,6 +1306,30 @@ const DEFAULTS: SiteSettings = {
       "",
       "— ND Riot",
     ].join("\n"),
+    unreadDigestSubject: "You have unread messages on ND Riot",
+    unreadDigestBody: [
+      "Hi {name},",
+      "",
+      "You have messages waiting on ND Riot:",
+      "",
+      "{threads}",
+      "",
+      "Read and reply when you’re ready: {link}",
+      "",
+      "— ND Riot",
+    ].join("\n"),
+    messageNudgeSubject: "{from} nudged you on ND Riot",
+    messageNudgeBody: [
+      "Hi,",
+      "",
+      "{from} is hoping to hear back from you on ND Riot.{otherCount}",
+      "",
+      "Read and reply here: {link}",
+      "",
+      "A nudge is a gentle reminder a creator can send at most once a month per conversation. To stop message emails, adjust your settings: {settingsLink}",
+      "",
+      "— ND Riot",
+    ].join("\n"),
     messageReviewedSubject: "An ND Riot admin reviewed a conversation you’re in",
     messageReviewedBody: [
       "Hi,",
@@ -1793,6 +1827,8 @@ const DEFAULTS: SiteSettings = {
     muteLabel: "Mute",
     unmuteLabel: "Unmute",
     mutedLabel: "Muted",
+    nudgeLabel: "Nudge",
+    nudgeSentLabel: "Nudged",
     followNudge: "You faved {name} — send them a message?",
     prefsHeading: "Notifications",
     prefMessagesLabel: "Email me about messages",

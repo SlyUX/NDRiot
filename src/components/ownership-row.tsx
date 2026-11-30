@@ -6,17 +6,20 @@ import { reassignOwnership } from "@/app/actions/ownership";
 import { Spinner } from "@/components/ui/spinner";
 
 /**
- * One creator's ownership row in the admin tool: shows the current owner and an
- * inline field to reassign it to a different email. Admin-only (the page and the
- * action both gate on isAdminEmail).
+ * One owned profile's ownership row in the admin tool: shows the current owner
+ * and an inline field to reassign it to a different email. Works for any owned
+ * doc (creator or media) — the ownership map is keyed by document id. Admin-only
+ * (the page and the action both gate on isAdminEmail).
  */
 export function OwnershipRow({
-  creatorId,
+  docId,
+  kind,
   name,
   slug,
   currentOwner,
 }: {
-  creatorId: string;
+  docId: string;
+  kind: "creator" | "media";
   name: string;
   slug: string | null;
   currentOwner: string | null;
@@ -32,7 +35,7 @@ export function OwnershipRow({
     setError(null);
     setSaved(false);
     startTransition(async () => {
-      const result = await reassignOwnership(creatorId, value);
+      const result = await reassignOwnership(docId, value);
       if (result.ok) {
         setOwner(result.email);
         setValue("");
@@ -50,7 +53,7 @@ export function OwnershipRow({
         <p className="font-bold">
           {slug ? (
             <a
-              href={`/creators/${slug}`}
+              href={`/${kind === "media" ? "media" : "creators"}/${slug}`}
               className="hover:text-primary transition-colors"
             >
               {name}

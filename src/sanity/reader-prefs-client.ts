@@ -40,6 +40,13 @@ export interface ReaderPrefs {
   /** Email me about direct messages / collaboration requests. Default on (opt-out). */
   emailMessages: boolean
   emailCollab: boolean
+  /**
+   * ISO timestamp of the last unread-message notification sent to this reader —
+   * the auto 7-day digest OR a sender nudge (a nudge resets it too). `null` =
+   * never. Gates a 7-day cooldown so nobody gets two unread-style emails in a
+   * week. Internal bookkeeping, not a user-facing toggle.
+   */
+  unreadNotifiedAt: string | null
   /** ISO timestamp; `null` until a baseline is established. */
   notificationsSeenAt: string | null
   /**
@@ -54,6 +61,7 @@ const EMPTY: ReaderPrefs = {
   subscribeAllStrips: false,
   emailMessages: true,
   emailCollab: true,
+  unreadNotifiedAt: null,
   notificationsSeenAt: null,
   ragBannerDismissedPeriod: null,
 }
@@ -77,7 +85,7 @@ export async function getReaderPrefs(email: string): Promise<ReaderPrefs> {
   if (!owner) return EMPTY
   try {
     const doc = await client().fetch<ReaderPrefs | null>(
-      `*[_id==$id][0]{"subscribeAllStrips":coalesce(subscribeAllStrips,false),"emailMessages":coalesce(emailMessages,true),"emailCollab":coalesce(emailCollab,true),notificationsSeenAt,"ragBannerDismissedPeriod":coalesce(ragBannerDismissedPeriod,null)}`,
+      `*[_id==$id][0]{"subscribeAllStrips":coalesce(subscribeAllStrips,false),"emailMessages":coalesce(emailMessages,true),"emailCollab":coalesce(emailCollab,true),"unreadNotifiedAt":coalesce(unreadNotifiedAt,null),notificationsSeenAt,"ragBannerDismissedPeriod":coalesce(ragBannerDismissedPeriod,null)}`,
       { id: prefsId(owner) },
     )
     return doc ?? EMPTY
@@ -107,6 +115,7 @@ export async function ensureSeenBaseline(email: string): Promise<ReaderPrefs> {
     subscribeAllStrips: current.subscribeAllStrips,
     emailMessages: current.emailMessages,
     emailCollab: current.emailCollab,
+    unreadNotifiedAt: current.unreadNotifiedAt,
     notificationsSeenAt: now,
     ragBannerDismissedPeriod: current.ragBannerDismissedPeriod,
   }
@@ -143,6 +152,23 @@ export async function setEmailPref(
   } catch (cause) {
     console.error('[reader-prefs] setEmailPref failed', cause)
     return false
+  }
+}
+
+/**
+ * Record when this reader was last sent an unread-message notification — set by
+ * the 7-day auto digest cron and reset by a sender nudge, so the shared cooldown
+ * holds either way. Takes the ISO stamp explicitly so caller and marker agree.
+ */
+export async function setUnreadNotifiedAt(email: string, iso: string): Promise<void> {
+  const owner = normalizeEmail(email)
+  if (!owner) return
+  const now = new Date().toISOString()
+  try {
+    await client().createIfNotExists(seed(owner, now))
+    await client().patch(prefsId(owner)).set({ unreadNotifiedAt: iso }).commit()
+  } catch (cause) {
+    console.error('[reader-prefs] setUnreadNotifiedAt failed', cause)
   }
 }
 

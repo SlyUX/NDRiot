@@ -1264,6 +1264,10 @@ export type SiteSettings = {
     messageAcceptedBody?: string;
     messageDeclinedSubject?: string;
     messageDeclinedBody?: string;
+    unreadDigestSubject?: string;
+    unreadDigestBody?: string;
+    messageNudgeSubject?: string;
+    messageNudgeBody?: string;
     messageReviewedSubject?: string;
     messageReviewedBody?: string;
     reportActionedSubject?: string;
@@ -1414,6 +1418,8 @@ export type SiteSettings = {
     muteLabel?: string;
     unmuteLabel?: string;
     mutedLabel?: string;
+    nudgeLabel?: string;
+    nudgeSentLabel?: string;
     followNudge?: string;
     prefsHeading?: string;
     prefMessagesLabel?: string;
@@ -5201,6 +5207,15 @@ export type ADMIN_CREATORS_QUERY_RESULT = Array<{
 }>;
 
 // Source: src/lib/queries.ts
+// Variable: ADMIN_MEDIA_QUERY
+// Query: *[_type=="media"]|order(name asc){_id,name,"slug":slug.current}
+export type ADMIN_MEDIA_QUERY_RESULT = Array<{
+  _id: string;
+  name: string;
+  slug: string;
+}>;
+
+// Source: src/lib/queries.ts
 // Variable: MEDIA_QUERY
 // Query: *[_type=="media" && defined(slug.current)]|order(name asc){    _id,name,"slug":slug.current,kinds,logo,about,genresCovered  }
 export type MEDIA_QUERY_RESULT = Array<{
@@ -5640,6 +5655,7 @@ declare module "@sanity/client" {
     '{\n  "book": *[_id==$bookId][0]{title,"slug":slug.current},\n  "inviter": *[_id==$inviterId][0]{name}\n}': CLAIM_CONTEXT_QUERY_RESULT;
     '*[_type=="creator" && _id==$id][0]{name,"slug":slug.current}': CREATOR_NAME_QUERY_RESULT;
     '*[_type=="creator"]|order(name asc){_id,name,"slug":slug.current}': ADMIN_CREATORS_QUERY_RESULT;
+    '*[_type=="media"]|order(name asc){_id,name,"slug":slug.current}': ADMIN_MEDIA_QUERY_RESULT;
     '*[_type=="media" && defined(slug.current)]|order(name asc){\n    _id,name,"slug":slug.current,kinds,logo,about,genresCovered\n  }': MEDIA_QUERY_RESULT;
     '*[_type=="media" && slug.current==$slug][0]{\n  _id,name,kinds,logo,about,genresCovered,pitchInfo,feedUrl,feedConsent,\n  links[]{label,url}\n}': MEDIA_DETAIL_QUERY_RESULT;
     '*[_type=="media"]._id': INTAKE_MEDIA_IDS_QUERY_RESULT;

@@ -141,6 +141,27 @@ export async function ownersOf(creatorIds: string[]): Promise<Record<string, str
   }
 }
 
+/**
+ * Every CREATOR owner — `{ email, creatorId }` per claimed creator profile. The
+ * one place a plaintext recipient email pairs with a messaging identity, so the
+ * unread-message digest cron iterates this. Media owners are excluded (they
+ * aren't messaging participants). Fail-soft to none.
+ */
+export async function allOwners(): Promise<{ email: string; creatorId: string }[]> {
+  try {
+    const rows = await client().fetch<{ email: string | null; creatorId: string | null }[]>(
+      `*[_type=="ownership"]{email, creatorId}`,
+    )
+    return (rows ?? []).filter(
+      (r): r is { email: string; creatorId: string } =>
+        Boolean(r.email && r.creatorId?.startsWith('creator-')),
+    )
+  } catch (cause) {
+    console.error('[ownership] allOwners failed', cause)
+    return []
+  }
+}
+
 // The ownership map is keyed by document id, so these generic aliases work for
 // any top-level owned type. Books inherit their creator's ownership; media owns
 // its own record.

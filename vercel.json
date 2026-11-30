@@ -7,6 +7,10 @@
     {
       "path": "/api/cron/noise-prepare",
       "schedule": "0 14 1 * *"
+    },
+    {
+      "path": "/api/cron/message-unread",
+      "schedule": "0 14 * * *"
     }
   ]
 }

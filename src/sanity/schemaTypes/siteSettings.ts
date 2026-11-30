@@ -437,6 +437,33 @@ export default defineType({
           description: "A gentle, no-judgment close. Tokens: {from}, {to}.",
         }),
         defineField({
+          name: "unreadDigestSubject",
+          title: "Unread messages (7-day auto) → recipient — subject",
+          type: "string",
+        }),
+        defineField({
+          name: "unreadDigestBody",
+          title: "Unread messages (7-day auto) → recipient — body",
+          type: "text",
+          rows: 8,
+          description:
+            "Sent once an unread message is 7 days old (then a 7-day cooldown). Tokens: {name}, {threads} (a bulleted list of who’s waiting), {link} (the /me link).",
+        }),
+        defineField({
+          name: "messageNudgeSubject",
+          title: "Nudge → recipient — subject",
+          type: "string",
+          description: "Token: {from} (the sender’s name).",
+        }),
+        defineField({
+          name: "messageNudgeBody",
+          title: "Nudge → recipient — body",
+          type: "text",
+          rows: 8,
+          description:
+            "Immediate, sender-initiated (once a month per conversation). Explains the nudge and offers opt-out. Tokens: {from}, {otherCount} (a sentence about any other unread, or empty), {link} (the /me link), {settingsLink} (the message-email setting).",
+        }),
+        defineField({
           name: "messageReviewedSubject",
           title: "Message reviewed (admin-initiated) → both — subject",
           type: "string",
@@ -771,6 +798,8 @@ export default defineType({
         defineField({ name: "muteLabel", title: "Conversation — mute button", type: "string" }),
         defineField({ name: "unmuteLabel", title: "Conversation — unmute button", type: "string" }),
         defineField({ name: "mutedLabel", title: "Conversation — muted indicator", type: "string" }),
+        defineField({ name: "nudgeLabel", title: "Conversation — nudge button", type: "string", description: "Shown only when you’re awaiting the other person’s reply. Emails them once a month per conversation." }),
+        defineField({ name: "nudgeSentLabel", title: "Conversation — nudge sent state", type: "string" }),
         defineField({ name: "followNudge", title: "Fave-step nudge", type: "string", description: 'Shown right after you fave a creator — e.g. "You faved {name} — send them a message?" Token: {name}.' }),
         defineField({ name: "prefsHeading", title: "/me notifications — heading", type: "string" }),
         defineField({ name: "prefMessagesLabel", title: "/me notifications — messages toggle", type: "string" }),

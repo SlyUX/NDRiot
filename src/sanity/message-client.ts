@@ -449,6 +449,66 @@ export async function unreadThreadCount(creatorId: string): Promise<number> {
   }
 }
 
+export interface UnreadThread {
+  threadDocId: string
+  otherName: string
+  /** ISO of the newest message (the thread's lastMessageAt). */
+  lastMessageAt: string
+  /** ISO createdAt of the OLDEST unread message from the other party — drives
+   *  the "an unread message is 7 days old" auto-notify trigger. */
+  oldestUnreadAt: string
+}
+
+/**
+ * This creator's active threads AWAITING THEIR REPLY and still unread — the
+ * basis for both the 7-day auto notification and a sender's nudge summary. A
+ * thread qualifies when it is active, not muted, the last message is from the
+ * OTHER person (a reply is owed), and that activity is newer than this creator's
+ * read marker. Built entirely from existing reads (threadsFor + readStamps +
+ * mutedThreadIds) — no new query. Newest activity first.
+ */
+export async function unansweredUnread(creatorId: string): Promise<UnreadThread[]> {
+  if (!creatorId) return []
+  try {
+    const [threads, reads, muted] = await Promise.all([
+      threadsFor(creatorId),
+      readStamps(creatorId),
+      mutedThreadIds(creatorId),
+    ])
+    const out: UnreadThread[] = []
+    for (const t of threads) {
+      if (t.status !== 'active' || muted.has(t._id)) continue
+      const messages = t.messages ?? []
+      const last = messages[messages.length - 1]
+      // Nothing owed if there are no messages or the last one is mine.
+      if (!last || last.fromId === creatorId) continue
+      const stamp = reads.get(t._id) ?? ''
+      const lastAt = t.lastMessageAt ?? last.createdAt ?? ''
+      if (!(lastAt > stamp)) continue // already read up to here
+      // Oldest message from the other party that post-dates my read marker.
+      const oldestUnreadAt =
+        messages
+          .filter((m) => m.fromId !== creatorId && (m.createdAt ?? '') > stamp)
+          .map((m) => m.createdAt ?? '')
+          .filter(Boolean)
+          .sort()[0] ?? lastAt
+      const ids = t.participantIds ?? []
+      const names = t.participantNames ?? []
+      const otherIdx = ids[0] === creatorId ? 1 : 0
+      out.push({
+        threadDocId: t._id,
+        otherName: names[otherIdx] ?? 'A creator',
+        lastMessageAt: lastAt,
+        oldestUnreadAt,
+      })
+    }
+    return out
+  } catch (cause) {
+    console.error('[message] unansweredUnread failed', cause)
+    return []
+  }
+}
+
 /* --------------------------------------------------------- moderation */
 
 /** Record an admin-initiated review on a thread (both participants are notified

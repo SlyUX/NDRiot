@@ -9,7 +9,8 @@ import { fillTokens, sendEmail } from "@/lib/notify-email";
 import { getSiteSettings } from "@/lib/site-settings";
 import { absoluteUrl } from "@/lib/site-url";
 import { creatorsOwnedBy, ownerEmailOf } from "@/sanity/ownership-client";
-import { getReaderPrefs } from "@/sanity/reader-prefs-client";
+import { getReaderPrefs, setUnreadNotifiedAt } from "@/sanity/reader-prefs-client";
+import { markNotified, wasNotified } from "@/sanity/notify-store";
 import {
   appendMessage,
   blockThread,
@@ -19,9 +20,11 @@ import {
   getThread,
   getThreadById,
   markThreadRead,
+  mutedThreadIds,
   respondToThread,
   setMuted,
   threadId,
+  unansweredUnread,
   uploadMessageImage,
 } from "@/sanity/message-client";
 import { messageImageUrl } from "@/lib/messages";
@@ -386,6 +389,82 @@ export async function toggleMute(input: {
     return { ok: false, error: "Something went wrong — please try again." };
 
   revalidatePath("/me");
+  return { ok: true };
+}
+
+/**
+ * Nudge the other participant in an active, awaiting-reply conversation — an
+ * immediate reminder email. At most once a month per conversation (a durable
+ * marker whose month lives in the kind, so it resets on its own), and it resets
+ * the recipient's 7-day unread cooldown so the auto notification won't double
+ * up. Suppressed silently when the recipient muted the thread or opted out of
+ * message email — the sender is never told which, by design.
+ */
+export async function nudgeMessage(input: {
+  threadDocId: string;
+}): Promise<MessageResult> {
+  const self = await me();
+  if ("error" in self) return { ok: false, error: self.error };
+
+  const thread = await getThreadById(input.threadDocId);
+  if (!thread || !(thread.participantIds ?? []).includes(self.id))
+    return { ok: false, error: "This conversation isn’t yours." };
+  if (thread.status !== "active")
+    return { ok: false, error: "This conversation isn’t open." };
+
+  // Only nudge when you're the one waiting — the last message must be yours.
+  const messages = thread.messages ?? [];
+  const last = messages[messages.length - 1];
+  if (!last || last.fromId !== self.id)
+    return { ok: false, error: "There’s nothing to nudge — it’s their turn." };
+
+  // Once a month per conversation. The month is in the marker kind (auto-resets);
+  // the thread id is the per-conversation key.
+  const kind = `nudge-${new Date().toISOString().slice(0, 7)}`; // nudge-YYYY-MM
+  if (await wasNotified(kind, input.threadDocId))
+    return { ok: false, error: "You can nudge once a month per conversation." };
+
+  // Coarse IP-scoped backstop on top of the durable monthly marker.
+  if (await rateLimited("message-nudge"))
+    return { ok: false, error: "Too many just now — give it a moment." };
+
+  const recipientId = (thread.participantIds ?? []).find((id) => id !== self.id) ?? "";
+
+  // Consume the month's nudge regardless of delivery, so mute / opt-out state is
+  // never revealed to the sender through retry behavior.
+  await markNotified(kind, input.threadDocId);
+
+  const recipientEmail = await ownerEmailOf(recipientId);
+  if (recipientEmail) {
+    const [prefs, muted, fromName] = await Promise.all([
+      getReaderPrefs(recipientEmail),
+      mutedThreadIds(recipientId),
+      creatorName(self.id),
+    ]);
+    if (prefs.emailMessages && !muted.has(input.threadDocId)) {
+      const others = (await unansweredUnread(recipientId)).filter(
+        (t) => t.threadDocId !== input.threadDocId,
+      ).length;
+      const n = (await getSiteSettings()).notifications;
+      await sendEmail({
+        to: recipientEmail,
+        subject: fillTokens(n.messageNudgeSubject, { from: fromName ?? "A creator" }),
+        text: fillTokens(n.messageNudgeBody, {
+          from: fromName ?? "A creator",
+          otherCount:
+            others > 0
+              ? ` You also have ${others} other unread message${others === 1 ? "" : "s"}.`
+              : "",
+          link: absoluteUrl("/me"),
+          settingsLink: absoluteUrl("/me"),
+        }),
+        replyTo: TEAM_REPLY_TO,
+      });
+      // A nudge is an unread notification — reset the recipient's 7-day clock.
+      await setUnreadNotifiedAt(recipientEmail, new Date().toISOString());
+    }
+  }
+
   return { ok: true };
 }
 
