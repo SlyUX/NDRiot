@@ -48,7 +48,7 @@ export function ContactForm({
     { name: 'email', label: copy.emailLabel, required: true },
     { name: 'message', label: copy.messageLabel, required: true },
   ]
-  const { formRef, onSubmit, summary } = useFormErrors({
+  const { formRef, onSubmit, summary, successRef } = useFormErrors({
     copy: formErrors,
     fields: errorFields,
     serverErrors: state.fieldErrors,
@@ -62,8 +62,9 @@ export function ContactForm({
   if (state.status === 'success') {
     return (
       <p
+        ref={successRef}
         role="status"
-        className="border-primary text-foreground border-l-2 py-2 pl-4 text-sm"
+        className="border-primary text-foreground scroll-mt-24 border-l-2 py-2 pl-4 text-sm"
       >
         {copy.successMessage}
       </p>

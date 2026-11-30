@@ -403,7 +403,7 @@ export function CreatorIntakeForm({
     { name: "feedUrl", label: copy.feedUrlLabel },
     { name: "permission", label: formErrors.permissionLabel, required: true },
   ];
-  const { formRef, onSubmit, summary } = useFormErrors({
+  const { formRef, onSubmit, summary, successRef } = useFormErrors({
     copy: formErrors,
     fields: errorFields,
     serverErrors: state.fieldErrors,
@@ -418,8 +418,9 @@ export function CreatorIntakeForm({
     return (
       <div className="space-y-4">
         <p
+          ref={successRef}
           role="status"
-          className="border-primary text-foreground border-l-2 py-2 pl-4 text-sm"
+          className="border-primary text-foreground scroll-mt-24 border-l-2 py-2 pl-4 text-sm"
         >
           {copy.successMessage}
         </p>

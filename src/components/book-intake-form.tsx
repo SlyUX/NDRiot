@@ -550,7 +550,7 @@ export function BookIntakeForm({
     { name: 'creator', label: copy.creatorLabel, required: true },
     { name: 'permission', label: formErrors.permissionLabel, required: true },
   ]
-  const { formRef, onSubmit, summary } = useFormErrors({
+  const { formRef, onSubmit, summary, successRef } = useFormErrors({
     copy: formErrors,
     fields: errorFields,
     serverErrors: state.fieldErrors,
@@ -564,7 +564,7 @@ export function BookIntakeForm({
   if (state.status === 'success') {
     return (
       <div className="space-y-4">
-        <p role="status" className="border-primary text-foreground border-l-2 py-2 pl-4 text-sm">
+        <p ref={successRef} role="status" className="border-primary text-foreground scroll-mt-24 border-l-2 py-2 pl-4 text-sm">
           {copy.successMessage}
         </p>
         <ReviewNotice copy={reviewNotice} variant="full" />

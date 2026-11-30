@@ -99,7 +99,7 @@ export function RagSubmissionForm({
     { name: 'pageCount', label: copy.pagesLabel, required: true },
     { name: 'samples', label: copy.samplesLabel },
   ]
-  const { formRef, onSubmit, summary } = useFormErrors({
+  const { formRef, onSubmit, summary, successRef } = useFormErrors({
     copy: formErrors,
     fields: errorFields,
     serverErrors: state.fieldErrors,
@@ -112,7 +112,7 @@ export function RagSubmissionForm({
 
   if (state.status === 'success') {
     return (
-      <p role="status" className="border-personalize text-foreground border-l-2 py-2 pl-4 text-sm">
+      <p ref={successRef} role="status" className="border-personalize text-foreground scroll-mt-24 border-l-2 py-2 pl-4 text-sm">
         {copy.success}
       </p>
     )

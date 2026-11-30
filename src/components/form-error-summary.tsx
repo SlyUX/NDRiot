@@ -25,8 +25,9 @@ import type { FormErrorsSettings } from "@/lib/site-settings";
  *
  * On error the reader is left where they are — the summary sits right under the
  * submit button they just pressed — while keyboard/screen-reader focus moves to
- * it silently. On success the form is replaced by a short confirmation and the
- * page scrolls to the top so that confirmation is seen.
+ * it silently. On success the form is replaced by a short confirmation, which
+ * scrolls to the top of the viewport (just under the sticky header) so it's the
+ * first thing seen — attach the returned `successRef` to that confirmation.
  */
 
 /** One field the summary can speak for. */
@@ -77,12 +78,13 @@ export function useFormErrors({
   /** A non-field, whole-form failure (session expired, rate limited, …). */
   serverMessage?: string;
   /** True once the action has succeeded. The form is then replaced by a short
-   *  confirmation; this scrolls to the top so it's seen after a long form. */
+   *  confirmation; attach `successRef` to it and this scrolls it into view. */
   success?: boolean;
 }) {
   const formRef = useRef<HTMLFormElement>(null);
   const summaryRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLParagraphElement>(null);
+  const successRef = useRef<HTMLParagraphElement>(null);
   // Set when a submit is blocked client-side; cleared the moment a submit is
   // allowed through, so stale client errors never mask the server's reply.
   const [clientItems, setClientItems] = useState<SummaryItem[] | null>(null);
@@ -132,10 +134,18 @@ export function useFormErrors({
   }, [scrollKey]);
 
   // On success the confirmation renders where the form began, above the fold
-  // the reader left at the bottom of a long form — bring them back to see it.
+  // the reader left at the bottom of a long form. Bring it to the top of the
+  // viewport (its scroll-margin keeps it clear of the sticky header) so it's the
+  // first thing seen. scrollIntoView also finds the right scroll container when
+  // the form is inside one (e.g. the composer sheet), which window can't.
   useEffect(() => {
     if (!success) return;
-    window.scrollTo({ top: 0, behavior: reducedMotion() ? "auto" : "smooth" });
+    const behavior = reducedMotion() ? "auto" : "smooth";
+    if (successRef.current) {
+      successRef.current.scrollIntoView({ behavior, block: "start" });
+    } else {
+      window.scrollTo({ top: 0, behavior });
+    }
   }, [success]);
 
   const onSubmit = useCallback(
@@ -208,5 +218,5 @@ export function useFormErrors({
     </div>
   ) : null;
 
-  return { formRef, onSubmit, summary };
+  return { formRef, onSubmit, summary, successRef };
 }
