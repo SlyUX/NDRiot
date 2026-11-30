@@ -526,6 +526,7 @@ export default async function AccountPage({
           copy={settings.stripIntake}
           common={settings.creatorIntake}
           reviewNotice={settings.reviewNotice}
+          formErrors={settings.formErrors}
           creator={stripComposerCreator}
           series={stripComposerSeries}
           initial={{
@@ -1156,6 +1157,7 @@ export default async function AccountPage({
               copy: settings.stripIntake,
               common: settings.creatorIntake,
               reviewNotice: settings.reviewNotice,
+              formErrors: settings.formErrors,
               creator: stripComposerCreator,
               series: stripComposerSeries,
             }}

@@ -19,6 +19,7 @@ import {
 } from '@/components/ui/dialog'
 import type {
   CreatorIntakeSettings,
+  FormErrorsSettings,
   ReviewNoticeSettings,
   StripIntakeSettings,
 } from '@/lib/site-settings'
@@ -35,6 +36,7 @@ export function StripComposer({
   copy,
   common,
   reviewNotice,
+  formErrors,
   creator,
   series,
   className,
@@ -47,6 +49,7 @@ export function StripComposer({
   copy: StripIntakeSettings
   common: CreatorIntakeSettings
   reviewNotice: ReviewNoticeSettings
+  formErrors: FormErrorsSettings
   creator: OwnedCreator
   series: SeriesOption[]
   /** Applied to the default trigger button — e.g. `w-full` to fill the card. */
@@ -102,6 +105,7 @@ export function StripComposer({
           copy={copy}
           common={common}
           reviewNotice={reviewNotice}
+          formErrors={formErrors}
           creator={creator}
           series={series}
           initial={initial}

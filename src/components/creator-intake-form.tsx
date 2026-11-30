@@ -26,8 +26,13 @@ import {
 import { urlFor } from "@/sanity/image";
 import { cn } from "@/lib/utils";
 import { ReviewNotice } from "@/components/review-notice";
+import {
+  useFormErrors,
+  type FormErrorField,
+} from "@/components/form-error-summary";
 import type {
   CreatorIntakeSettings,
+  FormErrorsSettings,
   ReviewNoticeSettings,
 } from "@/lib/site-settings";
 import type { SanityImage } from "@/lib/types";
@@ -304,6 +309,7 @@ function SocialLinksField({
 export function CreatorIntakeForm({
   copy,
   reviewNotice,
+  formErrors,
   organizations,
   collectives,
   creators,
@@ -311,6 +317,7 @@ export function CreatorIntakeForm({
 }: {
   copy: CreatorIntakeSettings;
   reviewNotice: ReviewNoticeSettings;
+  formErrors: FormErrorsSettings;
   /** All orgs — the studio dropdown. */
   organizations: CreatorIntakeOrg[];
   /** Orgs that are NOT used as a studio — the Collectives checkboxes. */
@@ -386,6 +393,25 @@ export function CreatorIntakeForm({
     }
   };
 
+  // Fields the summary can speak for — in top-to-bottom order. Name, bio, and
+  // permission are required (the server rejects them blank); feedUrl is here so
+  // a server "that's not a valid feed" lands in the same list.
+  const errorFields: FormErrorField[] = [
+    { name: "name", label: copy.nameLabel, required: true },
+    { name: "bio", label: copy.bioLabel, required: true },
+    { name: "feedUrl", label: copy.feedUrlLabel },
+    { name: "permission", label: formErrors.permissionLabel, required: true },
+  ];
+  const { formRef, onSubmit, summary } = useFormErrors({
+    copy: formErrors,
+    fields: errorFields,
+    serverErrors: state.fieldErrors,
+    serverMessage:
+      state.status === "error" && !state.fieldErrors
+        ? (state.message ?? copy.errorMessage)
+        : undefined,
+  });
+
   if (state.status === "success") {
     return (
       <div className="space-y-4">
@@ -434,7 +460,9 @@ export function CreatorIntakeForm({
       )}
 
       <form
+        ref={formRef}
         action={action}
+        onSubmit={onSubmit}
         encType="multipart/form-data"
         className="space-y-10"
         noValidate
@@ -961,12 +989,6 @@ export function CreatorIntakeForm({
           </div>
         </fieldset>
 
-        {state.status === "error" && !state.fieldErrors && (
-          <p role="alert" className="text-destructive text-sm">
-            {state.message ?? copy.errorMessage}
-          </p>
-        )}
-
         <ReviewNotice copy={reviewNotice} variant="compact" />
 
         <Button
@@ -977,6 +999,8 @@ export function CreatorIntakeForm({
         >
           {copy.submitLabel}
         </Button>
+
+        {summary}
       </form>
     </>
   );

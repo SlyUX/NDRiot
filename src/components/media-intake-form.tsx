@@ -12,8 +12,10 @@ import { GENRES, MEDIA_KINDS } from '@/lib/taxonomy'
 import { urlFor } from '@/sanity/image'
 import { cn } from '@/lib/utils'
 import { ReviewNotice } from '@/components/review-notice'
+import { useFormErrors, type FormErrorField } from '@/components/form-error-summary'
 import type {
   CreatorIntakeSettings,
+  FormErrorsSettings,
   MediaIntakeSettings,
   ReviewNoticeSettings,
 } from '@/lib/site-settings'
@@ -107,12 +109,14 @@ export function MediaIntakeForm({
   copy,
   common,
   reviewNotice,
+  formErrors,
   media,
   initial,
 }: {
   copy: MediaIntakeSettings
   common: CreatorIntakeSettings
   reviewNotice: ReviewNoticeSettings
+  formErrors: FormErrorsSettings
   media: MediaPickerItem[]
   initial?: MediaIntakeInitial
 }) {
@@ -156,6 +160,24 @@ export function MediaIntakeForm({
     }
   }
 
+  // Required fields, top-to-bottom (name, at least one kind, permission); feedUrl
+  // is here only so a server "that's not a valid address" joins the same list.
+  const errorFields: FormErrorField[] = [
+    { name: 'name', label: copy.nameLabel, required: true },
+    { name: 'kinds', label: copy.kindLabel, required: true },
+    { name: 'feedUrl', label: copy.feedUrlLabel },
+    { name: 'permission', label: formErrors.permissionLabel, required: true },
+  ]
+  const { formRef, onSubmit, summary } = useFormErrors({
+    copy: formErrors,
+    fields: errorFields,
+    serverErrors: state.fieldErrors,
+    serverMessage:
+      state.status === 'error' && !state.fieldErrors
+        ? (state.message ?? copy.errorMessage)
+        : undefined,
+  })
+
   if (state.status === 'success') {
     return (
       <div className="space-y-4">
@@ -189,7 +211,7 @@ export function MediaIntakeForm({
         </div>
       )}
 
-      <form action={action} encType="multipart/form-data" className="space-y-10" noValidate>
+      <form ref={formRef} action={action} onSubmit={onSubmit} encType="multipart/form-data" className="space-y-10" noValidate>
         <div aria-hidden="true" className="absolute left-[-9999px] h-0 w-0 overflow-hidden">
           <label htmlFor="company">Company</label>
           <input id="company" name="company" type="text" tabIndex={-1} autoComplete="off" />
@@ -463,17 +485,13 @@ export function MediaIntakeForm({
           </div>
         </fieldset>
 
-        {state.status === 'error' && !state.fieldErrors && (
-          <p role="alert" className="text-destructive text-sm">
-            {state.message ?? copy.errorMessage}
-          </p>
-        )}
-
         <ReviewNotice copy={reviewNotice} variant="compact" />
 
         <Button type="submit" size="lg" disabled={pending} className="font-black tracking-wide uppercase">
           {copy.submitLabel}
         </Button>
+
+        {summary}
       </form>
     </>
   )

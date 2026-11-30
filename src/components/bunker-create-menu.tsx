@@ -28,7 +28,7 @@ type EventProps = Pick<
 >;
 type StripProps = Pick<
   React.ComponentProps<typeof StripComposer>,
-  "copy" | "common" | "reviewNotice" | "creator" | "series"
+  "copy" | "common" | "reviewNotice" | "formErrors" | "creator" | "series"
 >;
 
 type OpenKind = "update" | "event" | "strip" | null;

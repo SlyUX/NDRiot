@@ -268,6 +268,7 @@ export default async function JoinPage({
           key={initial?.updateId ?? "new"}
           copy={intake}
           reviewNotice={settings.reviewNotice}
+          formErrors={settings.formErrors}
           organizations={organizations}
           collectives={collectives}
           creators={ownedCreators}

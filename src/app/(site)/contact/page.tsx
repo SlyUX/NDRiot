@@ -39,7 +39,7 @@ export default async function ContactPage() {
       )}
 
       <div className="mt-8">
-        <ContactForm copy={settings.contact} />
+        <ContactForm copy={settings.contact} formErrors={settings.formErrors} />
       </div>
     </Section>
   )

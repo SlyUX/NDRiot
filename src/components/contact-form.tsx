@@ -3,9 +3,10 @@
 import { useActionState, useEffect, useRef } from 'react'
 
 import { submitContact, type ContactState } from '@/app/actions/contact'
+import { useFormErrors, type FormErrorField } from '@/components/form-error-summary'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
-import type { ContactSettings } from '@/lib/site-settings'
+import type { ContactSettings, FormErrorsSettings } from '@/lib/site-settings'
 
 /**
  * The contact form. Presentational — every label is passed in from Sanity
@@ -21,7 +22,13 @@ const INITIAL: ContactState = { status: 'idle' }
 const fieldClass =
   'focus-visible:ring-ring w-full border border-white/20 bg-transparent px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:outline-none aria-[invalid=true]:border-destructive'
 
-export function ContactForm({ copy }: { copy: ContactSettings }) {
+export function ContactForm({
+  copy,
+  formErrors,
+}: {
+  copy: ContactSettings
+  formErrors: FormErrorsSettings
+}) {
   const [state, action, pending] = useActionState(submitContact, INITIAL)
 
   // Mount time, written straight to the hidden input's DOM value after
@@ -34,6 +41,21 @@ export function ContactForm({ copy }: { copy: ContactSettings }) {
   useEffect(() => {
     if (timingRef.current) timingRef.current.value = String(Date.now())
   }, [])
+
+  const errorFields: FormErrorField[] = [
+    { name: 'name', label: copy.nameLabel, required: true },
+    { name: 'email', label: copy.emailLabel, required: true },
+    { name: 'message', label: copy.messageLabel, required: true },
+  ]
+  const { formRef, onSubmit, summary } = useFormErrors({
+    copy: formErrors,
+    fields: errorFields,
+    serverErrors: state.fieldErrors,
+    serverMessage:
+      state.status === 'error' && !state.fieldErrors
+        ? (state.message ?? copy.errorMessage)
+        : undefined,
+  })
 
   if (state.status === 'success') {
     return (
@@ -50,7 +72,7 @@ export function ContactForm({ copy }: { copy: ContactSettings }) {
   const values = state.values
 
   return (
-    <form action={action} className="space-y-5" noValidate>
+    <form ref={formRef} action={action} onSubmit={onSubmit} className="space-y-5" noValidate>
       {/* Honeypot: off-screen and untabbable, invisible to people, tempting to
           bots. aria-hidden so it is never announced. A value here is dropped
           server-side. Not display:none — some bots skip those. */}
@@ -141,14 +163,6 @@ export function ContactForm({ copy }: { copy: ContactSettings }) {
         )}
       </div>
 
-      {/* A send-level failure (not a field problem) that the sender can retry.
-          aria-live so it is announced when it appears. */}
-      {state.status === 'error' && !state.fieldErrors && (
-        <p role="alert" className="text-destructive text-sm">
-          {state.message ?? copy.errorMessage}
-        </p>
-      )}
-
       <Button
         type="submit"
         size="lg"
@@ -157,6 +171,10 @@ export function ContactForm({ copy }: { copy: ContactSettings }) {
       >
         {copy.submitLabel}
       </Button>
+
+      {/* Field problems and send-level failures both surface here, under the
+          button row, and take focus so nothing is missed on a long form. */}
+      {summary}
     </form>
   )
 }

@@ -32,6 +32,7 @@ export default defineType({
     { name: "mediaIntake", title: "Media intake form" },
     { name: "stripIntake", title: "Strip intake form" },
     { name: "reviewNotice", title: "Review notice (all forms)" },
+    { name: "formErrors", title: "Form validation (all forms)" },
     { name: "contact", title: "Contact page" },
     { name: "about", title: "About & AI letter" },
     { name: "newsletter", title: "Newsletter" },
@@ -632,6 +633,39 @@ export default defineType({
           type: "text",
           rows: 3,
           description: "Shown at every image-upload step (cover, avatar, strip page, media logo). A plain disclosure that uploads are hash-checked for known CSAM — state it, don't dramatize it. Only accurate while Cloudflare scanning is live (images routed through img.ndriot.com).",
+        }),
+      ],
+    }),
+
+    defineField({
+      name: "formErrors",
+      title: "Form validation (all forms)",
+      type: "object",
+      group: "formErrors",
+      options: { collapsible: true, collapsed: true },
+      description:
+        "The 'fix these before you submit' summary shown by the submit button on every intake form. Reworded here, it updates on all of them at once.",
+      fields: [
+        defineField({
+          name: "summaryHeading",
+          title: "Summary heading",
+          type: "string",
+          description:
+            "Sits above the list of fields that still need attention — e.g. 'Please fix these to submit'.",
+        }),
+        defineField({
+          name: "requiredLabel",
+          title: "Reason — a required field is blank",
+          type: "string",
+          description:
+            "Shown beside each required field left empty — one word is plenty (e.g. 'Required').",
+        }),
+        defineField({
+          name: "permissionLabel",
+          title: "Label — the permission checkbox",
+          type: "string",
+          description:
+            "Names the consent checkbox in the list; its on-form text is a full sentence, too long to use as a link (e.g. 'Permission').",
         }),
       ],
     }),

@@ -1333,6 +1333,11 @@ export type SiteSettings = {
     apparentMinorRule?: string;
     csamUploadNotice?: string;
   };
+  formErrors?: {
+    summaryHeading?: string;
+    requiredLabel?: string;
+    permissionLabel?: string;
+  };
   collab?: {
     requestButtonLabel?: string;
     requestPendingLabel?: string;

@@ -91,6 +91,7 @@ export default async function RagIssuePage({
               button: s.ragSubmitButton,
               success: s.ragSubmitSuccess,
             }}
+            formErrors={settings.formErrors}
             openIssues={openIssues}
             currentIssueId={issue._id}
             csamNotice={settings.reviewNotice.csamUploadNotice}

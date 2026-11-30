@@ -7,6 +7,7 @@ import { ChevronDown } from 'lucide-react'
 import { submitBook, type BookIntakeState } from '@/app/actions/book-intake'
 import { PairedRowsField } from '@/components/paired-rows-field'
 import { ReviewNotice } from '@/components/review-notice'
+import { useFormErrors, type FormErrorField } from '@/components/form-error-summary'
 import { Button } from '@/components/ui/button'
 import { ALLOWED_IMAGE_TYPES, MAX_PICK_BYTES, downscaleImage } from '@/lib/intake/downscale'
 import { slugify } from '@/lib/intake/mapping'
@@ -27,6 +28,7 @@ import { cn } from '@/lib/utils'
 import type {
   BookIntakeSettings,
   CreatorIntakeSettings,
+  FormErrorsSettings,
   ReviewNoticeSettings,
 } from '@/lib/site-settings'
 import type { SanityImage } from '@/lib/types'
@@ -474,6 +476,7 @@ export function BookIntakeForm({
   copy,
   common,
   reviewNotice,
+  formErrors,
   creators,
   allCreators,
   books,
@@ -482,6 +485,7 @@ export function BookIntakeForm({
   copy: BookIntakeSettings
   common: CreatorIntakeSettings
   reviewNotice: ReviewNoticeSettings
+  formErrors: FormErrorsSettings
   creators: OwnedCreator[]
   allCreators: CreatorPickerItem[]
   books: BookPickerItem[]
@@ -537,6 +541,24 @@ export function BookIntakeForm({
     }
   }
 
+  // Required fields, top-to-bottom. (Maturity isn't required server-side, so it
+  // never blocks a submit.) The creator select only flags when it's shown and
+  // unpicked; the single-creator case posts a filled hidden field.
+  const errorFields: FormErrorField[] = [
+    { name: 'title', label: copy.titleLabel, required: true },
+    { name: 'creator', label: copy.creatorLabel, required: true },
+    { name: 'permission', label: formErrors.permissionLabel, required: true },
+  ]
+  const { formRef, onSubmit, summary } = useFormErrors({
+    copy: formErrors,
+    fields: errorFields,
+    serverErrors: state.fieldErrors,
+    serverMessage:
+      state.status === 'error' && !state.fieldErrors
+        ? (state.message ?? copy.errorMessage)
+        : undefined,
+  })
+
   if (state.status === 'success') {
     return (
       <div className="space-y-4">
@@ -570,7 +592,7 @@ export function BookIntakeForm({
         </div>
       )}
 
-      <form action={action} encType="multipart/form-data" className="space-y-10" noValidate>
+      <form ref={formRef} action={action} onSubmit={onSubmit} encType="multipart/form-data" className="space-y-10" noValidate>
         <div aria-hidden="true" className="absolute left-[-9999px] h-0 w-0 overflow-hidden">
           <label htmlFor="company">Company</label>
           <input id="company" name="company" type="text" tabIndex={-1} autoComplete="off" />
@@ -1038,17 +1060,13 @@ export function BookIntakeForm({
           </div>
         </fieldset>
 
-        {state.status === 'error' && !state.fieldErrors && (
-          <p role="alert" className="text-destructive text-sm">
-            {state.message ?? copy.errorMessage}
-          </p>
-        )}
-
         <ReviewNotice copy={reviewNotice} variant="compact" />
 
         <Button type="submit" size="lg" disabled={pending} className="font-black tracking-wide uppercase">
           {copy.submitLabel}
         </Button>
+
+        {summary}
       </form>
     </>
   )

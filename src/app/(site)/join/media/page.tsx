@@ -121,6 +121,7 @@ export default async function MediaIntakePage({
           copy={copy}
           common={common}
           reviewNotice={settings.reviewNotice}
+          formErrors={settings.formErrors}
           media={media}
           initial={initial}
         />

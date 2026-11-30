@@ -5,6 +5,7 @@ import { ChevronDown } from 'lucide-react'
 
 import { submitStrip, type StripIntakeState } from '@/app/actions/strip-intake'
 import { ReviewNotice } from '@/components/review-notice'
+import { useFormErrors, type FormErrorField } from '@/components/form-error-summary'
 import { Button } from '@/components/ui/button'
 import { ALLOWED_IMAGE_TYPES, MAX_PICK_BYTES, downscaleImage } from '@/lib/intake/downscale'
 import { GENRES, STRIP_MATURITY_TIERS, MATURITY_TIER_LABELS, MATURITY_TIER_DESCRIPTIONS } from '@/lib/taxonomy'
@@ -12,6 +13,7 @@ import { GENRES, STRIP_MATURITY_TIERS, MATURITY_TIER_LABELS, MATURITY_TIER_DESCR
 import { cn } from '@/lib/utils'
 import type {
   CreatorIntakeSettings,
+  FormErrorsSettings,
   ReviewNoticeSettings,
   StripIntakeSettings,
 } from '@/lib/site-settings'
@@ -79,6 +81,7 @@ export function StripIntakeForm({
   copy,
   common,
   reviewNotice,
+  formErrors,
   creator,
   series,
   initial,
@@ -86,6 +89,7 @@ export function StripIntakeForm({
   copy: StripIntakeSettings
   common: CreatorIntakeSettings
   reviewNotice: ReviewNoticeSettings
+  formErrors: FormErrorsSettings
   creator: OwnedCreator
   series: SeriesOption[]
   initial?: StripIntakeInitial
@@ -120,6 +124,24 @@ export function StripIntakeForm({
     }
   }
 
+  // Required fields, top-to-bottom. The page image is required only on create —
+  // an edit keeps the existing one — so it mirrors the input's own `required`.
+  const errorFields: FormErrorField[] = [
+    { name: 'title', label: copy.titleLabel, required: true },
+    { name: 'image', label: copy.imageLabel, required: !editing },
+    { name: 'maturity', label: copy.maturityLabel, required: true },
+    { name: 'permission', label: formErrors.permissionLabel, required: true },
+  ]
+  const { formRef, onSubmit, summary } = useFormErrors({
+    copy: formErrors,
+    fields: errorFields,
+    serverErrors: state.fieldErrors,
+    serverMessage:
+      state.status === 'error' && !state.fieldErrors
+        ? (state.message ?? copy.errorMessage)
+        : undefined,
+  })
+
   if (state.status === 'success') {
     return (
       <div className="space-y-4">
@@ -135,7 +157,7 @@ export function StripIntakeForm({
   const values = state.values
 
   return (
-    <form action={action} encType="multipart/form-data" className="space-y-10" noValidate>
+    <form ref={formRef} action={action} onSubmit={onSubmit} encType="multipart/form-data" className="space-y-10" noValidate>
       <div aria-hidden="true" className="absolute left-[-9999px] h-0 w-0 overflow-hidden">
         <label htmlFor="company">Company</label>
         <input id="company" name="company" type="text" tabIndex={-1} autoComplete="off" />
@@ -346,18 +368,14 @@ export function StripIntakeForm({
         {errors.permission && <p className="text-destructive text-xs">{errors.permission}</p>}
       </div>
 
-      {state.status === 'error' && !state.fieldErrors && (
-        <p role="alert" className="text-destructive text-sm">
-          {state.message ?? copy.errorMessage}
-        </p>
-      )}
-
       {/* The expectation, right where they commit (§ review notice). */}
       <ReviewNotice copy={reviewNotice} variant="compact" />
 
       <Button type="submit" size="lg" disabled={pending} className="font-black tracking-wide uppercase">
         {copy.submitLabel}
       </Button>
+
+      {summary}
     </form>
   )
 }

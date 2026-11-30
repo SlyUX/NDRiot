@@ -366,6 +366,19 @@ export type StripIntakeSettings = {
   errorMessage: string;
 };
 
+/**
+ * The form-validation summary shown by the submit button on every intake form
+ * when required fields are blank or the server rejects something. Shared across
+ * all forms, so it's worded once (§2). `requiredLabel` is the reason shown for a
+ * blank field caught before submit; `permissionLabel` names the consent
+ * checkbox in the list (its on-form text is a full sentence, too long to link).
+ */
+export type FormErrorsSettings = {
+  summaryHeading: string;
+  requiredLabel: string;
+  permissionLabel: string;
+};
+
 export interface ContactSettings {
   heading: string;
   /** Footer link label — Contact lives in the footer, not the header nav. */
@@ -682,6 +695,8 @@ export interface SiteSettings {
   stripIntake: StripIntakeSettings;
   /** Shared submit → review → publish explainer, used by every intake flow. */
   reviewNotice: ReviewNoticeSettings;
+  /** Shared validation summary, shown by the submit button on every intake form. */
+  formErrors: FormErrorsSettings;
   contact: ContactSettings;
   collab: CollabSettings;
   messaging: MessagingSettings;
@@ -1622,6 +1637,11 @@ const DEFAULTS: SiteSettings = {
     csamUploadNotice:
       "Uploaded images are checked against known child sexual abuse material. This runs for everyone, every time, and it’s a condition of hosting here.",
   },
+  formErrors: {
+    summaryHeading: "Please fix these to submit",
+    requiredLabel: "Required",
+    permissionLabel: "Permission",
+  },
   mediaIntake: {
     heading: "List your outlet",
     editHeading: "Edit your listing",
@@ -2208,7 +2228,7 @@ export const SITE_SETTINGS_QUERY = `*[_id=="siteSettings"][0]{
   siteTitle,siteDescription,footer,discordUrl,socialLinks[]{platform,url},
   newsletter{heading,description,items,placeholder,buttonLabel,consent,successMessage,errorMessage},
   about{heading,body,faqHeading,faq[]{question,answer},seoTitle,seoDescription},aiLetter,aiUsage,
-  home,sections,empty,creatorIntake,bookIntake,mediaIntake,stripIntake,reviewNotice,notifications,noise,collab,messaging,forum,
+  home,sections,empty,creatorIntake,bookIntake,mediaIntake,stripIntake,reviewNotice,formErrors,notifications,noise,collab,messaging,forum,
   hero{background,headline,body,tagline,featureCtaLabel,featuredHeading,newHeading,ctas[]{label,href}},
   join{heading,editHeading,body,ctaLabel,formUrl,funnelHeading,funnelIntro,creatorsLabel,creatorsDesc,contactLabel,contactDesc,mediaLabel,mediaDesc,readersLabel,readersDesc,readersBadge,terms,termsWhy},
   contact{heading,linkLabel,body,nameLabel,emailLabel,subjectLabel,messageLabel,submitLabel,successMessage,errorMessage},
@@ -2322,6 +2342,7 @@ export async function getSiteSettings(): Promise<SiteSettings> {
     mediaIntake: mergeGroup(DEFAULTS.mediaIntake, data.mediaIntake),
     stripIntake: mergeGroup(DEFAULTS.stripIntake, data.stripIntake),
     reviewNotice: mergeGroup(DEFAULTS.reviewNotice, data.reviewNotice),
+    formErrors: mergeGroup(DEFAULTS.formErrors, data.formErrors),
     collab: mergeGroup(DEFAULTS.collab, data.collab),
     messaging: mergeGroup(DEFAULTS.messaging, data.messaging),
     forum: mergeGroup(DEFAULTS.forum, data.forum),

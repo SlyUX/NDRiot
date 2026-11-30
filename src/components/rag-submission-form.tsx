@@ -3,9 +3,11 @@
 import { useActionState, useEffect, useRef, useState } from 'react'
 
 import { submitRagSubmission, type RagSubmissionState } from '@/app/actions/rag-submission'
+import { useFormErrors, type FormErrorField } from '@/components/form-error-summary'
 import { Button } from '@/components/ui/button'
 import { ALLOWED_IMAGE_TYPES, MAX_PICK_BYTES, downscaleImage } from '@/lib/intake/downscale'
 import { ragIssueLabel } from '@/lib/rag'
+import type { FormErrorsSettings } from '@/lib/site-settings'
 import type { RagOpenSubmission } from '@/lib/types'
 import { cn } from '@/lib/utils'
 
@@ -46,11 +48,13 @@ function wordCount(value: string): number {
 
 export function RagSubmissionForm({
   copy,
+  formErrors,
   openIssues,
   currentIssueId,
   csamNotice,
 }: {
   copy: RagSubmitCopy
+  formErrors: FormErrorsSettings
   openIssues: RagOpenSubmission[]
   currentIssueId: string
   csamNotice: string
@@ -86,6 +90,24 @@ export function RagSubmissionForm({
     input.files = dt.files
   }
 
+  // Required fields, top-to-bottom. The issue select reports under the server
+  // key `issue`; samples is server-validated (needs an image or a link).
+  const errorFields: FormErrorField[] = [
+    { name: 'issueId', serverKey: 'issue', label: copy.issueLabel },
+    { name: 'pitch', label: copy.pitchLabel, required: true },
+    { name: 'pageCount', label: copy.pagesLabel, required: true },
+    { name: 'samples', label: copy.samplesLabel },
+  ]
+  const { formRef, onSubmit, summary } = useFormErrors({
+    copy: formErrors,
+    fields: errorFields,
+    serverErrors: state.fieldErrors,
+    serverMessage:
+      state.status === 'error' && !state.fieldErrors
+        ? (state.message ?? 'Something went wrong — please try again.')
+        : undefined,
+  })
+
   if (state.status === 'success') {
     return (
       <p role="status" className="border-personalize text-foreground border-l-2 py-2 pl-4 text-sm">
@@ -99,7 +121,7 @@ export function RagSubmissionForm({
   const overLimit = words > PITCH_WORD_LIMIT
 
   return (
-    <form action={action} encType="multipart/form-data" className="space-y-8" noValidate>
+    <form ref={formRef} action={action} onSubmit={onSubmit} encType="multipart/form-data" className="space-y-8" noValidate>
       <div aria-hidden="true" className="absolute left-[-9999px] h-0 w-0 overflow-hidden">
         <label htmlFor="company">Company</label>
         <input id="company" name="company" type="text" tabIndex={-1} autoComplete="off" />
@@ -210,15 +232,11 @@ export function RagSubmissionForm({
         {errors.samples && <p className="text-destructive text-xs">{errors.samples}</p>}
       </div>
 
-      {state.status === 'error' && !state.fieldErrors && (
-        <p role="alert" className="text-destructive text-sm">
-          {state.message ?? 'Something went wrong — please try again.'}
-        </p>
-      )}
-
       <Button type="submit" size="lg" disabled={pending} className="font-black tracking-wide uppercase">
         {copy.button}
       </Button>
+
+      {summary}
     </form>
   )
 }

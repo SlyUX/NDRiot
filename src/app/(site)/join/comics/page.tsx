@@ -200,6 +200,7 @@ export default async function BooksIntakePage({
           copy={copy}
           common={common}
           reviewNotice={settings.reviewNotice}
+          formErrors={settings.formErrors}
           creators={creators}
           allCreators={allCreators}
           books={books}
