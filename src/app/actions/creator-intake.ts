@@ -305,11 +305,16 @@ export async function submitCreator(
     }
   }
   const isUpdate = Boolean(target);
+  // The edit form prepopulates from the pending DRAFT, so `target._id` can be a
+  // `drafts.<id>`. Ownership and every published-doc lookup below are keyed by
+  // the bare published id — normalize once here (a `drafts.` id otherwise fails
+  // the ownership check and double-prefixes the draft we write).
+  const canonicalId = isUpdate ? target!._id.replace(/^drafts\./, "") : null;
 
   // Ownership gate: you may only update a profile the ownership map says this
   // verified email owns. A crafted updateId for someone else's profile is
   // refused here, not silently downgraded to a new submission.
-  if (isUpdate && !(await ownsCreator(email, target!._id))) {
+  if (isUpdate && !(await ownsCreator(email, canonicalId!))) {
     return {
       status: "error",
       message: "You can only edit a profile you own.",
@@ -402,7 +407,7 @@ export async function submitCreator(
   const slug = isUpdate
     ? (target!.slug?.current ?? slugify(values.name))
     : uniqueSlug(slugify(values.slug || values.name), takenIds);
-  const targetId = isUpdate ? target!._id : `creator-${slug}`;
+  const targetId = isUpdate ? canonicalId! : `creator-${slug}`;
 
   // Photo (optional, non-fatal). On update, only a newly-uploaded photo is
   // written; without one the seeded draft keeps the live photo.

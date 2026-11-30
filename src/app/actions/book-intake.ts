@@ -152,6 +152,11 @@ export async function submitBook(
     }
   }
   const isUpdate = Boolean(target)
+  // The edit form prepopulates from the pending DRAFT, so `target._id` can be a
+  // `drafts.<id>`; the draft we write and the published-doc lookup are keyed by
+  // the bare published id. (Ownership here is by the book's creator ref, which
+  // is already a published id, so the gate itself is unaffected.)
+  const canonicalId = isUpdate ? target!._id.replace(/^drafts\./, '') : null
   if (isUpdate && !(target!.creatorId && ownedCreatorIds.has(target!.creatorId))) {
     return { status: 'error', message: 'You can only edit a book under a creator you own.', values }
   }
@@ -235,7 +240,7 @@ export async function submitBook(
   const slug = isUpdate
     ? (target!.slug ?? uniqueSlug(slugify(values.title), takenIds))
     : uniqueSlug(slugify(values.slug || values.title), takenIds)
-  const targetId = isUpdate ? target!._id : `book-${slug}`
+  const targetId = isUpdate ? canonicalId! : `book-${slug}`
 
   // Cover (optional, non-fatal).
   let coverAssetId: string | null = null

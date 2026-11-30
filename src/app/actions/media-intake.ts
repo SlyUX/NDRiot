@@ -118,7 +118,12 @@ export async function submitMedia(
     }
   }
   const isUpdate = Boolean(target)
-  if (isUpdate && !(await ownsDoc(email, target!._id))) {
+  // The edit form prepopulates from the pending DRAFT, so `target._id` can be a
+  // `drafts.<id>`; ownership and the published-doc lookups are keyed by the bare
+  // published id (a `drafts.` id otherwise fails the check and double-prefixes
+  // the draft we write).
+  const canonicalId = isUpdate ? target!._id.replace(/^drafts\./, '') : null
+  if (isUpdate && !(await ownsDoc(email, canonicalId!))) {
     return { status: 'error', message: 'You can only edit a listing you own.', values }
   }
 
@@ -140,7 +145,7 @@ export async function submitMedia(
   const slug = isUpdate
     ? (target!.slug ?? uniqueSlug(slugify(values.name), takenIds))
     : uniqueSlug(slugify(values.slug || values.name), takenIds)
-  const targetId = isUpdate ? target!._id : `media-${slug}`
+  const targetId = isUpdate ? canonicalId! : `media-${slug}`
 
   // Logo (optional, non-fatal).
   let logoAssetId: string | null = null

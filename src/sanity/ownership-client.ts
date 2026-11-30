@@ -43,6 +43,11 @@ function client(): SanityClient {
 // regardless of how the address was typed at intake.
 const normalizeEmail = (email: string) => email.trim().toLowerCase()
 
+// Ownership is keyed by the PUBLISHED document id. A pending-draft edit can
+// reach the gate as `drafts.<id>` (the edit form prepopulates from the draft),
+// so strip the prefix before any lookup or it would never match.
+const publishedId = (id: string) => id.replace(/^drafts\./, '')
+
 /**
  * Record that `email` owns `creatorId`. One owner per creator (id keyed by the
  * creator), so this is a create-or-replace — set once at creation, or by the
@@ -89,7 +94,7 @@ export async function ownsCreator(email: string, creatorId: string): Promise<boo
   try {
     const onFile = await client().fetch<string | null>(
       `*[_type=="ownership" && _id==$id][0].email`,
-      { id: `ownership-${creatorId}` },
+      { id: `ownership-${publishedId(creatorId)}` },
     )
     return onFile === owner
   } catch (cause) {
@@ -108,7 +113,7 @@ export async function ownerEmailOf(docId: string): Promise<string | null> {
   if (!docId) return null
   try {
     return await client().fetch<string | null>(`*[_id==$id][0].email`, {
-      id: `ownership-${docId}`,
+      id: `ownership-${publishedId(docId)}`,
     })
   } catch (cause) {
     console.error('[ownership] ownerEmailOf failed', cause)
