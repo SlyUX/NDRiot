@@ -9,6 +9,7 @@ import { honeypotTripped, rateLimited, submittedTooFast } from '@/lib/intake/ant
 import { isYes, matchTaxonomy, slugify } from '@/lib/intake/mapping'
 import { uploadImageFile } from '@/lib/intake/uploads'
 import { contactInbox, fillTokens, sendEmail } from '@/lib/notify-email'
+import { studioEditUrl } from '@/lib/site-url'
 import { INTAKE_SERIES_IDS_QUERY, INTAKE_STRIP_IDS_QUERY } from '@/lib/queries'
 import { getSiteSettings, type NotificationsSettings } from '@/lib/site-settings'
 import { auth } from '@/auth'
@@ -325,7 +326,8 @@ async function notifyTeam(input: {
 
   const lines = [
     input.isUpdate ? `Strip update: ${input.title}` : `New strip: ${input.title}`,
-    `Review + publish in the Studio (draft id: drafts.strip-${input.slug}).`,
+    `Review and publish it in the Studio:`,
+    studioEditUrl('strip', `strip-${input.slug}`),
     ``,
     `Submitted by (consent on file, not stored in Sanity): ${input.email}`,
   ]

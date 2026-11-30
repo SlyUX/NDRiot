@@ -8,6 +8,7 @@ import { fetchFeed } from '@/lib/feed-parse'
 import { INTAKE_MEDIA_IDS_QUERY } from '@/lib/queries'
 import { auth } from '@/auth'
 import { contactInbox } from '@/lib/notify-email'
+import { studioEditUrl } from '@/lib/site-url'
 import { subscribeToNewsletter } from '@/lib/mailerlite'
 import { ownsDoc, recordOwnership } from '@/sanity/ownership-client'
 import { getWriteClient } from '@/sanity/write-client'
@@ -233,7 +234,8 @@ async function notifyTeam(input: {
 
   const lines = [
     input.isUpdate ? `Media update: ${input.name}` : `New media outlet: ${input.name}`,
-    `Review + publish in the Studio (draft id: drafts.media-${input.slug}).`,
+    `Review and publish it in the Studio:`,
+    studioEditUrl('media', `media-${input.slug}`),
     ``,
     `Submitted by (consent on file, not stored in Sanity): ${input.email}`,
   ]

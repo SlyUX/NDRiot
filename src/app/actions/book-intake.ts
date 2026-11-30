@@ -22,6 +22,7 @@ import {
 } from '@/lib/intake/mapping'
 import { uploadImageFile } from '@/lib/intake/uploads'
 import { contactInbox, fillTokens, sendEmail } from '@/lib/notify-email'
+import { studioEditUrl } from '@/lib/site-url'
 import { INTAKE_BOOK_IDS_QUERY } from '@/lib/queries'
 import { getSiteSettings, type NotificationsSettings } from '@/lib/site-settings'
 import { auth } from '@/auth'
@@ -341,7 +342,8 @@ async function notifyTeam(input: {
 
   const lines = [
     input.isUpdate ? `Book update: ${input.title}` : `New book: ${input.title}`,
-    `Review + publish in the Studio (draft id: drafts.book-${input.slug}).`,
+    `Review and publish it in the Studio:`,
+    studioEditUrl('book', `book-${input.slug}`),
     ``,
     `Submitted by (consent on file, not stored in Sanity): ${input.email}`,
   ]

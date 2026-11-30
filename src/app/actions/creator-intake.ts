@@ -18,6 +18,7 @@ import {
 import { uploadImageFile } from "@/lib/intake/uploads";
 import { fetchFeed } from "@/lib/feed-parse";
 import { contactInbox, fillTokens, sendEmail } from "@/lib/notify-email";
+import { studioEditUrl } from "@/lib/site-url";
 import {
   INTAKE_CREATOR_IDS_QUERY,
   INTAKE_ORGANIZATIONS_QUERY,
@@ -576,7 +577,8 @@ async function notifyTeam(input: {
     input.isUpdate
       ? `Update to creator: ${input.name}`
       : `New creator draft: ${input.name}`,
-    `Review + publish in the Studio (draft id: drafts.creator-${input.slug}).`,
+    `Review and publish it in the Studio:`,
+    studioEditUrl("creator", `creator-${input.slug}`),
     ``,
     `Consent on file — email not stored in Sanity: ${input.email}`,
   ];

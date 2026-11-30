@@ -17,3 +17,18 @@ export const SITE_URL =
 export function absoluteUrl(path: string): string {
   return `${SITE_URL}${path.startsWith('/') ? path : `/${path}`}`
 }
+
+/**
+ * A clickable deep link to a document in the production Studio, for the
+ * review-queue notification emails.
+ *
+ * Uses Sanity's structure-independent `intent/edit` route so it resolves no
+ * matter how the desk is laid out, under the production workspace's basePath
+ * (`/studio/production`). Pass the PUBLISHED id (e.g. `creator-<slug>`): Studio
+ * opens the draft when only a draft exists. We send one whole https URL instead
+ * of the raw `drafts.<type>-<slug>` id because mail clients auto-link a bare
+ * dotted token into a broken partial link (it snapped at `drafts.creator`).
+ */
+export function studioEditUrl(type: string, id: string): string {
+  return absoluteUrl(`/studio/production/intent/edit/id=${id};type=${type}/`)
+}
