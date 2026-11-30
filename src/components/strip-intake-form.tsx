@@ -7,6 +7,7 @@ import { submitStrip, type StripIntakeState } from '@/app/actions/strip-intake'
 import { ReviewNotice } from '@/components/review-notice'
 import { useFormErrors, type FormErrorField } from '@/components/form-error-summary'
 import { Button } from '@/components/ui/button'
+import { Spinner } from '@/components/ui/spinner'
 import { ALLOWED_IMAGE_TYPES, MAX_PICK_BYTES, downscaleImage } from '@/lib/intake/downscale'
 import { GENRES, STRIP_MATURITY_TIERS, MATURITY_TIER_LABELS, MATURITY_TIER_DESCRIPTIONS } from '@/lib/taxonomy'
 
@@ -140,6 +141,7 @@ export function StripIntakeForm({
       state.status === 'error' && !state.fieldErrors
         ? (state.message ?? copy.errorMessage)
         : undefined,
+    success: state.status === 'success',
   })
 
   if (state.status === 'success') {
@@ -372,6 +374,7 @@ export function StripIntakeForm({
       <ReviewNotice copy={reviewNotice} variant="compact" />
 
       <Button type="submit" size="lg" disabled={pending} className="font-black tracking-wide uppercase">
+        {pending && <Spinner />}
         {copy.submitLabel}
       </Button>
 

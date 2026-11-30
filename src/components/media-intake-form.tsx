@@ -6,6 +6,7 @@ import { useActionState, useEffect, useRef, useState } from 'react'
 import { submitMedia, type MediaIntakeState } from '@/app/actions/media-intake'
 import { PairedRowsField } from '@/components/paired-rows-field'
 import { Button } from '@/components/ui/button'
+import { Spinner } from '@/components/ui/spinner'
 import { ALLOWED_IMAGE_TYPES, MAX_PICK_BYTES, downscaleImage } from '@/lib/intake/downscale'
 import { slugify } from '@/lib/intake/mapping'
 import { GENRES, MEDIA_KINDS } from '@/lib/taxonomy'
@@ -176,6 +177,7 @@ export function MediaIntakeForm({
       state.status === 'error' && !state.fieldErrors
         ? (state.message ?? copy.errorMessage)
         : undefined,
+    success: state.status === 'success',
   })
 
   if (state.status === 'success') {
@@ -488,6 +490,7 @@ export function MediaIntakeForm({
         <ReviewNotice copy={reviewNotice} variant="compact" />
 
         <Button type="submit" size="lg" disabled={pending} className="font-black tracking-wide uppercase">
+          {pending && <Spinner />}
           {copy.submitLabel}
         </Button>
 

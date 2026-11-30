@@ -22,6 +22,11 @@ import type { FormErrorsSettings } from "@/lib/site-settings";
  *
  * The client check only flags fields the server also treats as mandatory — it
  * must never block a submit the server would accept.
+ *
+ * On error the reader is left where they are — the summary sits right under the
+ * submit button they just pressed — while keyboard/screen-reader focus moves to
+ * it silently. On success the form is replaced by a short confirmation and the
+ * page scrolls to the top so that confirmation is seen.
  */
 
 /** One field the summary can speak for. */
@@ -63,6 +68,7 @@ export function useFormErrors({
   fields,
   serverErrors,
   serverMessage,
+  success,
 }: {
   copy: FormErrorsSettings;
   fields: FormErrorField[];
@@ -70,6 +76,9 @@ export function useFormErrors({
   serverErrors?: Partial<Record<string, string>>;
   /** A non-field, whole-form failure (session expired, rate limited, …). */
   serverMessage?: string;
+  /** True once the action has succeeded. The form is then replaced by a short
+   *  confirmation; this scrolls to the top so it's seen after a long form. */
+  success?: boolean;
 }) {
   const formRef = useRef<HTMLFormElement>(null);
   const summaryRef = useRef<HTMLDivElement>(null);
@@ -114,14 +123,20 @@ export function useFormErrors({
     typeof window !== "undefined" &&
     window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
+  // Keep the reader's position on error: the summary is directly under the
+  // submit button, so it's already in view. Move focus to it (role="alert"
+  // announces regardless) with preventScroll, so there is no visual jump.
   useEffect(() => {
     if (!scrollKey) return;
-    summaryRef.current?.scrollIntoView({
-      behavior: reducedMotion() ? "auto" : "smooth",
-      block: "center",
-    });
-    headingRef.current?.focus();
+    headingRef.current?.focus({ preventScroll: true });
   }, [scrollKey]);
+
+  // On success the confirmation renders where the form began, above the fold
+  // the reader left at the bottom of a long form — bring them back to see it.
+  useEffect(() => {
+    if (!success) return;
+    window.scrollTo({ top: 0, behavior: reducedMotion() ? "auto" : "smooth" });
+  }, [success]);
 
   const onSubmit = useCallback(
     (event: React.FormEvent<HTMLFormElement>) => {

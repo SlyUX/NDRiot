@@ -8,6 +8,7 @@ import {
   type CreatorIntakeState,
 } from "@/app/actions/creator-intake";
 import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
 import { PairedRowsField } from "@/components/paired-rows-field";
 import {
   ALLOWED_IMAGE_TYPES,
@@ -410,6 +411,7 @@ export function CreatorIntakeForm({
       state.status === "error" && !state.fieldErrors
         ? (state.message ?? copy.errorMessage)
         : undefined,
+    success: state.status === "success",
   });
 
   if (state.status === "success") {
@@ -997,6 +999,7 @@ export function CreatorIntakeForm({
           disabled={pending}
           className="font-black tracking-wide uppercase"
         >
+          {pending && <Spinner />}
           {copy.submitLabel}
         </Button>
 

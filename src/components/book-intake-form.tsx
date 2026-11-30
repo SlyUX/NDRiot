@@ -9,6 +9,7 @@ import { PairedRowsField } from '@/components/paired-rows-field'
 import { ReviewNotice } from '@/components/review-notice'
 import { useFormErrors, type FormErrorField } from '@/components/form-error-summary'
 import { Button } from '@/components/ui/button'
+import { Spinner } from '@/components/ui/spinner'
 import { ALLOWED_IMAGE_TYPES, MAX_PICK_BYTES, downscaleImage } from '@/lib/intake/downscale'
 import { slugify } from '@/lib/intake/mapping'
 import {
@@ -557,6 +558,7 @@ export function BookIntakeForm({
       state.status === 'error' && !state.fieldErrors
         ? (state.message ?? copy.errorMessage)
         : undefined,
+    success: state.status === 'success',
   })
 
   if (state.status === 'success') {
@@ -1063,6 +1065,7 @@ export function BookIntakeForm({
         <ReviewNotice copy={reviewNotice} variant="compact" />
 
         <Button type="submit" size="lg" disabled={pending} className="font-black tracking-wide uppercase">
+          {pending && <Spinner />}
           {copy.submitLabel}
         </Button>
 

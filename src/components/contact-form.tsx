@@ -5,6 +5,7 @@ import { useActionState, useEffect, useRef } from 'react'
 import { submitContact, type ContactState } from '@/app/actions/contact'
 import { useFormErrors, type FormErrorField } from '@/components/form-error-summary'
 import { Button } from '@/components/ui/button'
+import { Spinner } from '@/components/ui/spinner'
 import { cn } from '@/lib/utils'
 import type { ContactSettings, FormErrorsSettings } from '@/lib/site-settings'
 
@@ -55,6 +56,7 @@ export function ContactForm({
       state.status === 'error' && !state.fieldErrors
         ? (state.message ?? copy.errorMessage)
         : undefined,
+    success: state.status === 'success',
   })
 
   if (state.status === 'success') {
@@ -169,6 +171,7 @@ export function ContactForm({
         disabled={pending}
         className="font-black tracking-wide uppercase"
       >
+        {pending && <Spinner />}
         {copy.submitLabel}
       </Button>
 
