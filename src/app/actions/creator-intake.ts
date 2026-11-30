@@ -426,6 +426,11 @@ export async function submitCreator(
   // never overwrites a filled field (matches the importer). Shared by both the
   // new-doc build and the update patch.
   const fields: Record<string, unknown> = {
+    // Display name is editable on update too — book/media already patch their
+    // identity field this way. The slug is frozen (set above from the existing
+    // doc), so a rename keeps the URL stable, and the edit is a review draft a
+    // human approves before it goes live. `name` is validated non-empty above.
+    name: values.name,
     openToCollaboration: isYes(String(formData.get("collab") ?? "")),
   };
   if (values.city || values.region) {
@@ -473,7 +478,8 @@ export async function submitCreator(
     if (isUpdate) {
       // Seed the draft as a faithful copy of the live doc so publishing the
       // edit never drops an untouched field, then set just the supplied ones.
-      // Identity (name/slug) is preserved — an update never renames.
+      // The slug is preserved (an update never changes the URL), but the display
+      // name can change — it's one of the patched `fields`.
       const published = await client.fetch<Record<string, unknown> | null>(
         `*[_id==$id][0]`,
         { id: targetId },
