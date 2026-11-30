@@ -171,6 +171,20 @@
   }
 }
 
+/* iOS Safari zooms the page when a focused form control's font-size is below
+   16px, which our text-sm (14px) inputs trip on every focus. On touch devices,
+   force controls to 16px so focus never zooms — without touching the viewport
+   meta, so pinch-zoom stays enabled (WCAG 1.4.4). Unlayered, so it wins over
+   Tailwind's text-* utilities; no control is set larger than 16px, so this only
+   ever bumps up. The desktop (fine-pointer) look keeps its text-sm sizing. */
+@media (pointer: coarse) {
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
 /* A persistent, square, pink scrollbar for capped scroll regions (the hero
    rail). Styling ::-webkit-scrollbar opts out of macOS overlay scrollbars, so
    the indicator stays visible instead of fading. Square to match --radius: 0. */
