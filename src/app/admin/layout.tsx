@@ -38,6 +38,12 @@ export default async function AdminLayout({
               Ownership
             </Link>
             <Link
+              href="/admin/support"
+              className="text-muted-foreground hover:text-primary"
+            >
+              Support
+            </Link>
+            <Link
               href="/studio/submissions"
               className="text-muted-foreground hover:text-primary"
             >
