@@ -1427,8 +1427,8 @@ const DEFAULTS: SiteSettings = {
     mediaLabel: "Media",
     mediaDesc:
       "Cover indie comics — a podcast, channel, review site, or newsletter? List your outlet.",
-    readersLabel: "Reader profiles",
-    readersDesc: "Fave the comic creators and comics you love.",
+    readersLabel: "Community",
+    readersDesc: "Fave the comics and creators you love.",
     readersBadge: "Coming soon",
     terms:
       "ND Riot is free. No fees, no cut, no rights grab, nothing exclusive — we link readers straight to wherever you sell, and never host or sell your work ourselves. A real person reviews every submission before it goes live.",

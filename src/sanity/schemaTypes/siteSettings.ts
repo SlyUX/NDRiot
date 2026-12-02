@@ -2761,20 +2761,21 @@ export default defineType({
         }),
         defineField({
           name: "readersLabel",
-          title: "Funnel · Readers card label",
+          title: "Funnel · Community card label",
           type: "string",
-          description: "Title of the (not-yet-live) reader-profiles card.",
+          description:
+            "Title of the (not-yet-live) community card. Field key stays `readers*` internally.",
         }),
         defineField({
           name: "readersDesc",
-          title: "Funnel · Readers card description",
+          title: "Funnel · Community card description",
           type: "string",
         }),
         defineField({
           name: "readersBadge",
-          title: "Funnel · Readers card badge",
+          title: "Funnel · Community card badge",
           type: "string",
-          description: 'Small tag on the readers card, e.g. "Coming soon".',
+          description: 'Small tag on the community card, e.g. "Coming soon".',
         }),
         defineField({
           name: "terms",
