@@ -37,12 +37,14 @@ export function FeatureBook({
   // button sits above it). `group` keeps the whole-panel hover affordance.
   return (
     <div className="group border-border relative flex h-full flex-col overflow-hidden border bg-black/40 sm:min-h-[26rem] sm:flex-row">
-      {/* Phones: the whole cover, full width at its native 2:3. sm+: the cover
-          fills the panel height at that same 2:3. Nothing cropped either way. */}
+      {/* Phones: full width, flush top; the box is ~25% shorter than 2:3, so the
+          cover's bottom crops away (object-top keeps the head art) and the card
+          runs tighter. sm+: the cover fills the panel height at its native 2:3,
+          nothing cropped. */}
       <Link
         href={href}
         aria-label={book.title}
-        className="focus-visible:ring-ring bg-muted relative aspect-[2/3] w-full shrink-0 overflow-hidden focus-visible:ring-2 focus-visible:outline-none sm:h-full sm:w-auto"
+        className="focus-visible:ring-ring bg-muted relative aspect-[8/9] w-full shrink-0 overflow-hidden focus-visible:ring-2 focus-visible:outline-none sm:aspect-[2/3] sm:h-full sm:w-auto"
       >
         {book.cover ? (
           <Image
@@ -50,7 +52,7 @@ export function FeatureBook({
             alt={book.cover.alt ?? ""}
             fill
             sizes="(max-width: 640px) 100vw, 320px"
-            className="object-cover"
+            className="object-cover object-top sm:object-center"
             priority
           />
         ) : (
