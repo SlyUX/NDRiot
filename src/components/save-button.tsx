@@ -29,6 +29,7 @@ export function SaveButton({
   collapseLabelWhenSaved = false,
   onSavedChange,
   className,
+  labelClassName,
 }: {
   itemType: SavedItemType
   itemId: string
@@ -51,6 +52,9 @@ export function SaveButton({
   /** Called after a successful toggle — lets a parent offer "message them?" on follow. */
   onSavedChange?: (saved: boolean) => void
   className?: string
+  /** Classes on the visible label text — e.g. `max-sm:hidden` to collapse the
+   *  non-icon button to its heart on phones (the label stays the accessible name). */
+  labelClassName?: string
 }) {
   const [saved, setSaved] = useState(initialSaved)
   const [gateOpen, setGateOpen] = useState(false)
@@ -104,7 +108,9 @@ export function SaveButton({
         {/* The heart turns --primary (pink) once faved; idle it inherits the
             button's text color (white on dark variants, black on the solid). */}
         <FlamingHeart className={cn('size-4', saved && 'text-primary')} />
-        {!icon && !(collapseLabelWhenSaved && saved) && label}
+        {!icon && !(collapseLabelWhenSaved && saved) && (
+          <span className={labelClassName}>{label}</span>
+        )}
       </button>
       {!signedIn && (
         <SignInDialog

@@ -133,6 +133,10 @@ export function SpinnerRack({
                 saveLabel={save.saveLabel}
                 savedLabel={save.savedLabel}
                 signInCopy={save.signInCopy}
+                // On phones the feature is an overlay card, so Fave collapses to
+                // its heart (a dark chip); the outline button returns from sm up.
+                labelClassName="max-sm:hidden"
+                className="max-sm:gap-0 max-sm:border-0 max-sm:bg-black/70 max-sm:px-2 max-sm:py-2 max-sm:hover:bg-black/70"
               />
             )
           }

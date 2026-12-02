@@ -32,10 +32,11 @@ export function FeatureBook({
   const href = `/comics/${book.slug}`;
 
   // Not one big <Link> anymore: Save is a <button> and lives in the text column,
-  // which can't sit inside an anchor. So the cover, title, and CTA each link to
-  // the book instead; `group` keeps the whole-panel hover affordance.
+  // which can't sit inside an anchor. So the cover and title link to the book;
+  // on phones a stretched overlay link makes the whole card tappable (the Fave
+  // button sits above it). `group` keeps the whole-panel hover affordance.
   return (
-    <div className="group border-border flex h-full flex-col overflow-hidden border bg-black/40 sm:min-h-[26rem] sm:flex-row">
+    <div className="group border-border relative flex h-full flex-col overflow-hidden border bg-black/40 sm:min-h-[26rem] sm:flex-row">
       {/* Phones: the whole cover, full width at its native 2:3. sm+: the cover
           fills the panel height at that same 2:3. Nothing cropped either way. */}
       <Link
@@ -56,13 +57,26 @@ export function FeatureBook({
           <div className="h-full w-full" aria-hidden="true" />
         )}
         {book.fundingUrl && (
-          <span className="bg-funding absolute top-2 left-2 z-10 px-1.5 py-0.5 text-[10px] font-bold tracking-wider text-black uppercase">
+          <span className="bg-funding pointer-events-none absolute top-2 left-2 z-20 px-1.5 py-0.5 text-[10px] font-bold tracking-wider text-black uppercase">
             Now Funding
           </span>
         )}
       </Link>
 
-      <div className="flex min-w-0 flex-1 flex-col justify-center gap-3 p-4 sm:p-8">
+      {/* Phones only: a stretched link over the whole card so any tap opens the
+          book. aria-hidden + tabIndex -1 so it isn't a duplicate stop — the
+          cover and title links carry keyboard/assistive access. */}
+      <Link
+        href={href}
+        aria-hidden="true"
+        tabIndex={-1}
+        className="absolute inset-0 z-10 sm:hidden"
+      />
+
+      {/* On phones this block overlays the lower cover (pulled up with a scrim);
+          from sm up it's the side column. pointer-events-none on mobile lets taps
+          fall through to the stretched link, except the Fave, which re-enables. */}
+      <div className="relative z-20 flex min-w-0 flex-1 flex-col justify-center gap-3 p-4 max-sm:pointer-events-none max-sm:-mt-40 max-sm:bg-gradient-to-t max-sm:from-black max-sm:via-black/85 max-sm:to-transparent max-sm:pt-24 sm:p-8">
         {book.creatorName && (
           <p className="text-primary truncate text-xs font-bold tracking-widest uppercase">
             {book.creatorName}
@@ -77,8 +91,13 @@ export function FeatureBook({
           </h2>
         </Link>
         {/* Save — in the text flow directly under the title. self-start so it
-            keeps its natural width instead of stretching the column. */}
-        {saveSlot && <div className="self-start">{saveSlot}</div>}
+            keeps its natural width instead of stretching the column. Re-enables
+            pointer events + lifts above the stretched link so it stays tappable. */}
+        {saveSlot && (
+          <div className="relative z-30 self-start max-sm:pointer-events-auto">
+            {saveSlot}
+          </div>
+        )}
         {/* Only the top genre on phones, where the column is tight; the full row
             from sm up. */}
         <TaxonomyRow
@@ -86,19 +105,19 @@ export function FeatureBook({
           format={book.format}
           className="max-sm:[&>*:nth-child(n+2)]:hidden"
         />
-        {/* The blurb is room-permitting: hidden in the tight phone column, back
-            from sm up. Cover + title + CTA carry the phone layout. */}
+        {/* The blurb is room-permitting: hidden in the tight phone overlay, back
+            from sm up. On phones the whole card taps through to the book. */}
         {preview && (
           <p className="hidden text-sm leading-relaxed text-white/85 sm:line-clamp-4 sm:block sm:text-base">
             {preview}
           </p>
         )}
-        {/* Primary CTA — "read it" is the point of the hero, so it's the pink
-            button; Save (over the cover) is the outline secondary beside it. */}
+        {/* Primary CTA — the "read it" button. Hidden on phones, where the whole
+            overlay card is already tappable; the pink CTA returns from sm up. */}
         <Button
           asChild
           size="sm"
-          className="mt-1 self-start font-black tracking-widest uppercase"
+          className="mt-1 hidden self-start font-black tracking-widest uppercase sm:inline-flex"
         >
           <Link href={href}>
             {ctaLabel}
