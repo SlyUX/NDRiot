@@ -848,6 +848,7 @@ export interface SiteSettings {
     ragSubmitLinkLabel: string;
     ragSubmitOptInLabel: string;
     ragSubmitOptInConsent: string;
+    ragSubmitCta: string;
     ragSubmitButton: string;
     ragSubmitSuccess: string;
     ragSubmitNote: string;
@@ -2053,6 +2054,7 @@ const DEFAULTS: SiteSettings = {
     ragSubmitOptInLabel: "Include my work in the free digital edition",
     ragSubmitOptInConsent:
       "If it isn’t selected for print, you’re OK with it appearing in ND Riot’s free digital Extended Edition (all-ages and teen work only).",
+    ragSubmitCta: "Submit to this issue",
     ragSubmitButton: "Send submission",
     ragSubmitSuccess:
       "Thanks — we’ve got your submission and we’ll be in touch. Watch your inbox.",

@@ -1658,6 +1658,13 @@ export default defineType({
             "The consent line under the opt-in checkbox. Say plainly what opting in means (Extended Edition, all-ages/teen only).",
         }),
         defineField({
+          name: "ragSubmitCta",
+          title: "Rag submit — “submit to this issue” link",
+          type: "string",
+          description:
+            'The link/button shown wherever an open issue appears away from its own form (the featured issue on /magazine). e.g. "Submit to this issue".',
+        }),
+        defineField({
           name: "ragSubmitButton",
           title: "Rag submit — submit button",
           type: "string",

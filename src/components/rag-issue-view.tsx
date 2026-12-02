@@ -77,7 +77,13 @@ export function RagIssueView({
         </div>
 
         <div className="min-w-0 flex-1 space-y-4">
-          {submission ?? (
+          {submission ? (
+          // #submit anchor — cards, the nav, and the featured-issue CTA all link
+          // here; scroll-mt clears the sticky header.
+          <div id="submit" className="scroll-mt-24">
+            {submission}
+          </div>
+          ) : (
           <>
           {issue.pdfUrl && (
             <div className="flex flex-wrap gap-3">

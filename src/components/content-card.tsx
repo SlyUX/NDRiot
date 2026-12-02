@@ -85,6 +85,12 @@ export interface ContentCardProps {
    * links to it from the cover's top-left (opposite the maturity badge).
    */
   fundingUrl?: string | null
+  /**
+   * When set, a "Submissions Open" bar links to the issue's submit form from the
+   * cover top (Rag issue cards). In the same family as the funding bar — a status
+   * the site reports — and in practice never coexists with it on one card.
+   */
+  submitUrl?: string | null
   /** Supporting copy. Comes from Sanity (`shortDescription`, `excerpt`, …). */
   summary?: string | null
   /**
@@ -194,6 +200,27 @@ export function FundingBadge({ url, className }: { url: string; className?: stri
   )
 }
 
+/**
+ * "Submissions Open" — a full-width bar at the top of a Rag issue cover, linking
+ * to that issue's submit form. Same slot and family as FundingBadge (a status the
+ * site reports, code not CMS); an INTERNAL link, so like FundingBadge it's a
+ * sibling of the card's own link, never nested. Brand pink with black text (§9 —
+ * white fails on pink).
+ */
+export function SubmitBadge({ href, className }: { href: string; className?: string }) {
+  return (
+    <Link
+      href={href}
+      className={cn(
+        'bg-primary text-primary-foreground focus-visible:ring-ring absolute inset-x-0 top-0 z-20 flex h-6 items-center justify-center text-[10px] font-bold tracking-wider whitespace-nowrap uppercase transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:outline-none',
+        className,
+      )}
+    >
+      Submissions Open
+    </Link>
+  )
+}
+
 /** Genres plus format. Nothing renders if the card has neither. */
 export function TaxonomyRow({
   genres,
@@ -285,6 +312,7 @@ export function ContentCard({
   format,
   maturity,
   fundingUrl,
+  submitUrl,
   summary,
   summaryLines = 2,
   hoverText,
@@ -420,6 +448,7 @@ export function ContentCard({
       )}
     >
       {fundingUrl && <FundingBadge url={fundingUrl} />}
+      {submitUrl && !fundingUrl && <SubmitBadge href={submitUrl} />}
       <Link
         href={href}
         className="focus-visible:ring-ring flex h-full flex-col focus-visible:ring-2 focus-visible:outline-none"
@@ -439,7 +468,7 @@ export function ContentCard({
         >
           {/* When a funding bar tops the cover, drop the art below it so the
               banner never covers the artwork (FUNDING_BAR_OFFSET === bar h-6). */}
-          <div className={cn('absolute', fundingUrl ? FUNDING_BAR_OFFSET : 'inset-0')}>
+          <div className={cn('absolute', fundingUrl || submitUrl ? FUNDING_BAR_OFFSET : 'inset-0')}>
             <CardImage
               image={image}
               alt={imageAlt}

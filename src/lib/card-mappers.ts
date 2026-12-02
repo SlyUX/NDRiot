@@ -316,6 +316,8 @@ export function ragIssueToCard(issue: RagIssueSummary): ContentCardProps {
     eyebrow: `Issue ${issue.issueNumber}`,
     date: formatDate(issue.publishedAt),
     aspectRatio: "cover",
+    // Open issues get a "Submissions Open" cover bar linking to the submit form.
+    submitUrl: issue.acceptingSubmissions ? `/magazine/${issue.slug}#submit` : null,
   };
 }
 

@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
 import { AlternatingSections } from "@/components/alternating-sections";
 import { ContentCardGrid } from "@/components/content-card-grid";
 import { RagIssueView } from "@/components/rag-issue-view";
+import { Button } from "@/components/ui/button";
 import { Section } from "@/components/ui/section";
 import { ragIssueToCard } from "@/lib/card-mappers";
 import { pageMetadata } from "@/lib/page-metadata";
@@ -57,7 +59,24 @@ export default async function MagazinePage() {
 
         <Section padding="md" maxWidth="3xl">
           {latest ? (
-            <RagIssueView issue={latest} labels={labels} headingAs="h2" />
+            <>
+              <RagIssueView issue={latest} labels={labels} headingAs="h2" />
+              {/* The featured issue is the newest — when it's open, link to its
+                  submit form (which lives on its own page, #submit). */}
+              {latest.acceptingSubmissions && (
+                <div className="mt-6">
+                  <Button
+                    asChild
+                    size="lg"
+                    className="font-black tracking-wide uppercase"
+                  >
+                    <Link href={`/magazine/${latest.slug}#submit`}>
+                      {s.ragSubmitCta}
+                    </Link>
+                  </Button>
+                </div>
+              )}
+            </>
           ) : (
             <p className="text-muted-foreground text-sm">
               {settings.empty.ragIssues}

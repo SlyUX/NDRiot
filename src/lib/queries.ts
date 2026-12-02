@@ -570,7 +570,7 @@ export const CON_RATING_CONTEXT_QUERY =
 // ---- ND Riot Rag (magazine) ----
 // Archive cards — every issue, newest (highest number) first.
 export const RAG_ISSUES_QUERY = defineQuery(
-  `*[_type=="ragIssue" && defined(slug.current)]|order(issueNumber desc){_id,title,issueNumber,"slug":slug.current,cover,publishedAt}`,
+  `*[_type=="ragIssue" && defined(slug.current)]|order(issueNumber desc){_id,title,issueNumber,"slug":slug.current,cover,publishedAt,"acceptingSubmissions": submissionsOpen == true && (!defined(submissionsFrom) || dateTime(submissionsFrom + "T00:00:00Z") <= dateTime(now())) && (!defined(submissionsUntil) || dateTime(submissionsUntil + "T23:59:59Z") >= dateTime(now()))}`,
 );
 
 /** Published Rag issues a creator contributed to — the profile "In the Rag" row.
@@ -586,7 +586,8 @@ export const RAG_ISSUES_BY_IDS_QUERY = defineQuery(
 // The newest issue, in full — featured on /magazine.
 export const RAG_LATEST_QUERY =
   defineQuery(`*[_type=="ragIssue" && defined(slug.current)]|order(issueNumber desc)[0]{
-  _id,title,issueNumber,publishedAt,description,cover,"pdfUrl":pdfFile.asset->url,
+  _id,title,issueNumber,"slug":slug.current,publishedAt,description,cover,"pdfUrl":pdfFile.asset->url,
+  "acceptingSubmissions": submissionsOpen == true && (!defined(submissionsFrom) || dateTime(submissionsFrom + "T00:00:00Z") <= dateTime(now())) && (!defined(submissionsUntil) || dateTime(submissionsUntil + "T23:59:59Z") >= dateTime(now())),
   buyLinks[]{kind,label,url,endDate,"expired": defined(endDate) && dateTime(endDate + "T23:59:59Z") < dateTime(now())},
   toc,
   contributors[]{_key,section,role,customName,"creatorName":creator->name,"creatorSlug":creator->slug.current}
@@ -597,7 +598,7 @@ export const RAG_LATEST_QUERY =
 // form while open and the issue's normal content once closed.
 export const RAG_ISSUE_QUERY =
   defineQuery(`*[_type=="ragIssue" && slug.current==$slug][0]{
-  _id,title,issueNumber,publishedAt,description,cover,"pdfUrl":pdfFile.asset->url,
+  _id,title,issueNumber,"slug":slug.current,publishedAt,description,cover,"pdfUrl":pdfFile.asset->url,
   "acceptingSubmissions": submissionsOpen == true && (!defined(submissionsFrom) || dateTime(submissionsFrom + "T00:00:00Z") <= dateTime(now())) && (!defined(submissionsUntil) || dateTime(submissionsUntil + "T23:59:59Z") >= dateTime(now())),
   buyLinks[]{kind,label,url,endDate,"expired": defined(endDate) && dateTime(endDate + "T23:59:59Z") < dateTime(now())},
   toc,

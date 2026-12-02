@@ -111,7 +111,12 @@ export default async function SiteLayout({
   // The Rag submit shortcut (5th user-nav item) — only for signed-in creators,
   // only while an issue is accepting submissions, pointing at the OLDEST open
   // issue (the one the home banner also targets).
-  const submitIssue = isCreator ? (openRagIssues[0] ?? null) : null;
+  // The nav "Submit" item points at an issue taking submissions: a creator can
+  // submit to any open issue; a non-creator community member only to an open-CALL
+  // issue (the ones Phase A opened to everyone).
+  const submitIssue = isCreator
+    ? (openRagIssues[0] ?? null)
+    : (openRagIssues.find((issue) => issue.openCall) ?? null);
 
   return (
     <>
@@ -220,7 +225,7 @@ export default async function SiteLayout({
                         ? String(submitIssue.issueNumber).padStart(3, "0")
                         : "★",
                     label: s.navSubmitSublabel,
-                    href: `/magazine/${submitIssue.slug}`,
+                    href: `/magazine/${submitIssue.slug}#submit`,
                   },
                 ]
               : []),

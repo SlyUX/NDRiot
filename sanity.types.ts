@@ -1638,6 +1638,7 @@ export type SiteSettings = {
     ragSubmitLinkLabel?: string;
     ragSubmitOptInLabel?: string;
     ragSubmitOptInConsent?: string;
+    ragSubmitCta?: string;
     ragSubmitButton?: string;
     ragSubmitSuccess?: string;
     ragSubmitNote?: string;
@@ -4587,7 +4588,7 @@ export type CON_RATING_CONTEXT_QUERY_RESULT = Array<{
 
 // Source: src/lib/queries.ts
 // Variable: RAG_ISSUES_QUERY
-// Query: *[_type=="ragIssue" && defined(slug.current)]|order(issueNumber desc){_id,title,issueNumber,"slug":slug.current,cover,publishedAt}
+// Query: *[_type=="ragIssue" && defined(slug.current)]|order(issueNumber desc){_id,title,issueNumber,"slug":slug.current,cover,publishedAt,"acceptingSubmissions": submissionsOpen == true && (!defined(submissionsFrom) || dateTime(submissionsFrom + "T00:00:00Z") <= dateTime(now())) && (!defined(submissionsUntil) || dateTime(submissionsUntil + "T23:59:59Z") >= dateTime(now()))}
 export type RAG_ISSUES_QUERY_RESULT = Array<{
   _id: string;
   title: string;
@@ -4595,6 +4596,7 @@ export type RAG_ISSUES_QUERY_RESULT = Array<{
   slug: string;
   cover: ImageWithAlt;
   publishedAt: string | null;
+  acceptingSubmissions: boolean | false | null;
 }>;
 
 // Source: src/lib/queries.ts
@@ -4623,15 +4625,17 @@ export type RAG_ISSUES_BY_IDS_QUERY_RESULT = Array<{
 
 // Source: src/lib/queries.ts
 // Variable: RAG_LATEST_QUERY
-// Query: *[_type=="ragIssue" && defined(slug.current)]|order(issueNumber desc)[0]{  _id,title,issueNumber,publishedAt,description,cover,"pdfUrl":pdfFile.asset->url,  buyLinks[]{kind,label,url,endDate,"expired": defined(endDate) && dateTime(endDate + "T23:59:59Z") < dateTime(now())},  toc,  contributors[]{_key,section,role,customName,"creatorName":creator->name,"creatorSlug":creator->slug.current}}
+// Query: *[_type=="ragIssue" && defined(slug.current)]|order(issueNumber desc)[0]{  _id,title,issueNumber,"slug":slug.current,publishedAt,description,cover,"pdfUrl":pdfFile.asset->url,  "acceptingSubmissions": submissionsOpen == true && (!defined(submissionsFrom) || dateTime(submissionsFrom + "T00:00:00Z") <= dateTime(now())) && (!defined(submissionsUntil) || dateTime(submissionsUntil + "T23:59:59Z") >= dateTime(now())),  buyLinks[]{kind,label,url,endDate,"expired": defined(endDate) && dateTime(endDate + "T23:59:59Z") < dateTime(now())},  toc,  contributors[]{_key,section,role,customName,"creatorName":creator->name,"creatorSlug":creator->slug.current}}
 export type RAG_LATEST_QUERY_RESULT = {
   _id: string;
   title: string;
   issueNumber: number;
+  slug: string;
   publishedAt: string | null;
   description: string | null;
   cover: ImageWithAlt;
   pdfUrl: string | null;
+  acceptingSubmissions: boolean | false | null;
   buyLinks: Array<{
     kind: "Back" | "Buy" | "Read free" | "Support";
     label: string | null;
@@ -4675,11 +4679,12 @@ export type RAG_LATEST_QUERY_RESULT = {
 
 // Source: src/lib/queries.ts
 // Variable: RAG_ISSUE_QUERY
-// Query: *[_type=="ragIssue" && slug.current==$slug][0]{  _id,title,issueNumber,publishedAt,description,cover,"pdfUrl":pdfFile.asset->url,  "acceptingSubmissions": submissionsOpen == true && (!defined(submissionsFrom) || dateTime(submissionsFrom + "T00:00:00Z") <= dateTime(now())) && (!defined(submissionsUntil) || dateTime(submissionsUntil + "T23:59:59Z") >= dateTime(now())),  buyLinks[]{kind,label,url,endDate,"expired": defined(endDate) && dateTime(endDate + "T23:59:59Z") < dateTime(now())},  toc,  contributors[]{_key,section,role,customName,"creatorName":creator->name,"creatorSlug":creator->slug.current}}
+// Query: *[_type=="ragIssue" && slug.current==$slug][0]{  _id,title,issueNumber,"slug":slug.current,publishedAt,description,cover,"pdfUrl":pdfFile.asset->url,  "acceptingSubmissions": submissionsOpen == true && (!defined(submissionsFrom) || dateTime(submissionsFrom + "T00:00:00Z") <= dateTime(now())) && (!defined(submissionsUntil) || dateTime(submissionsUntil + "T23:59:59Z") >= dateTime(now())),  buyLinks[]{kind,label,url,endDate,"expired": defined(endDate) && dateTime(endDate + "T23:59:59Z") < dateTime(now())},  toc,  contributors[]{_key,section,role,customName,"creatorName":creator->name,"creatorSlug":creator->slug.current}}
 export type RAG_ISSUE_QUERY_RESULT = {
   _id: string;
   title: string;
   issueNumber: number;
+  slug: string;
   publishedAt: string | null;
   description: string | null;
   cover: ImageWithAlt;
@@ -5646,11 +5651,11 @@ declare module "@sanity/client" {
     '*[_type=="conventionAppearance" && venue._ref==$conId && status=="tabling" && defined(creator->slug.current)]\n  | order(creator->name asc){\n  "_id": creator->_id,"name": creator->name,"slug": creator->slug.current,"photo": creator->photo,\n  tableNumber,forDate\n}': CONVENTION_TABLERS_QUERY_RESULT;
     '*[_type=="venueRating" && target._ref==$conId]{\n  benefits,celebrityFocused,tableCost,note,\n  "creatorName":creator->name,"creatorSlug":creator->slug.current\n}': CONVENTION_RATINGS_QUERY_RESULT;
     '*[_type=="creator" && _id in $creatorIds]{\n  _id,name,\n  "appearance": *[_type=="conventionAppearance" && creator._ref==^._id && venue._ref==$conId][0]{status,tableNumber,note},\n  "rating": *[_type=="venueRating" && creator._ref==^._id && target._ref==$conId][0]{benefits,celebrityFocused,tableCost,note}\n}': CON_RATING_CONTEXT_QUERY_RESULT;
-    '*[_type=="ragIssue" && defined(slug.current)]|order(issueNumber desc){_id,title,issueNumber,"slug":slug.current,cover,publishedAt}': RAG_ISSUES_QUERY_RESULT;
+    '*[_type=="ragIssue" && defined(slug.current)]|order(issueNumber desc){_id,title,issueNumber,"slug":slug.current,cover,publishedAt,"acceptingSubmissions": submissionsOpen == true && (!defined(submissionsFrom) || dateTime(submissionsFrom + "T00:00:00Z") <= dateTime(now())) && (!defined(submissionsUntil) || dateTime(submissionsUntil + "T23:59:59Z") >= dateTime(now()))}': RAG_ISSUES_QUERY_RESULT;
     '*[_type=="ragIssue" && defined(slug.current) && defined(publishedAt) && count(contributors[creator._ref==$creatorId]) > 0]|order(issueNumber desc){_id,title,issueNumber,"slug":slug.current,cover,publishedAt}': CREATOR_RAG_ISSUES_QUERY_RESULT;
     '*[_type=="ragIssue" && _id in $ids && defined(slug.current)]{_id,title,issueNumber,"slug":slug.current,cover,"descriptionText":description}': RAG_ISSUES_BY_IDS_QUERY_RESULT;
-    '*[_type=="ragIssue" && defined(slug.current)]|order(issueNumber desc)[0]{\n  _id,title,issueNumber,publishedAt,description,cover,"pdfUrl":pdfFile.asset->url,\n  buyLinks[]{kind,label,url,endDate,"expired": defined(endDate) && dateTime(endDate + "T23:59:59Z") < dateTime(now())},\n  toc,\n  contributors[]{_key,section,role,customName,"creatorName":creator->name,"creatorSlug":creator->slug.current}\n}': RAG_LATEST_QUERY_RESULT;
-    '*[_type=="ragIssue" && slug.current==$slug][0]{\n  _id,title,issueNumber,publishedAt,description,cover,"pdfUrl":pdfFile.asset->url,\n  "acceptingSubmissions": submissionsOpen == true && (!defined(submissionsFrom) || dateTime(submissionsFrom + "T00:00:00Z") <= dateTime(now())) && (!defined(submissionsUntil) || dateTime(submissionsUntil + "T23:59:59Z") >= dateTime(now())),\n  buyLinks[]{kind,label,url,endDate,"expired": defined(endDate) && dateTime(endDate + "T23:59:59Z") < dateTime(now())},\n  toc,\n  contributors[]{_key,section,role,customName,"creatorName":creator->name,"creatorSlug":creator->slug.current}\n}': RAG_ISSUE_QUERY_RESULT;
+    '*[_type=="ragIssue" && defined(slug.current)]|order(issueNumber desc)[0]{\n  _id,title,issueNumber,"slug":slug.current,publishedAt,description,cover,"pdfUrl":pdfFile.asset->url,\n  "acceptingSubmissions": submissionsOpen == true && (!defined(submissionsFrom) || dateTime(submissionsFrom + "T00:00:00Z") <= dateTime(now())) && (!defined(submissionsUntil) || dateTime(submissionsUntil + "T23:59:59Z") >= dateTime(now())),\n  buyLinks[]{kind,label,url,endDate,"expired": defined(endDate) && dateTime(endDate + "T23:59:59Z") < dateTime(now())},\n  toc,\n  contributors[]{_key,section,role,customName,"creatorName":creator->name,"creatorSlug":creator->slug.current}\n}': RAG_LATEST_QUERY_RESULT;
+    '*[_type=="ragIssue" && slug.current==$slug][0]{\n  _id,title,issueNumber,"slug":slug.current,publishedAt,description,cover,"pdfUrl":pdfFile.asset->url,\n  "acceptingSubmissions": submissionsOpen == true && (!defined(submissionsFrom) || dateTime(submissionsFrom + "T00:00:00Z") <= dateTime(now())) && (!defined(submissionsUntil) || dateTime(submissionsUntil + "T23:59:59Z") >= dateTime(now())),\n  buyLinks[]{kind,label,url,endDate,"expired": defined(endDate) && dateTime(endDate + "T23:59:59Z") < dateTime(now())},\n  toc,\n  contributors[]{_key,section,role,customName,"creatorName":creator->name,"creatorSlug":creator->slug.current}\n}': RAG_ISSUE_QUERY_RESULT;
     '*[_type=="ragIssue" && defined(slug.current) && submissionsOpen == true && (!defined(submissionsFrom) || dateTime(submissionsFrom + "T00:00:00Z") <= dateTime(now())) && (!defined(submissionsUntil) || dateTime(submissionsUntil + "T23:59:59Z") >= dateTime(now()))]|order(issueNumber asc){_id,title,issueNumber,"slug":slug.current,"openCall":openCall == true}': RAG_OPEN_SUBMISSIONS_QUERY_RESULT;
     'count(*[_type in ["book","strip"] && creator._ref==$id && (defined(cover) || defined(image))])': RAG_CREATOR_PREVIEW_COUNT_QUERY_RESULT;
     '*[_type=="book" && defined(slug.current)]|order(title asc){\n  _id,title,"slug":slug.current,cover,maturityRating,\n  "creatorId":creator._ref,creator->{name,"slug":slug.current}\n}': SPINNER_BOOK_PICKER_QUERY_RESULT;
