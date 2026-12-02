@@ -572,6 +572,12 @@ export const CON_RATING_CONTEXT_QUERY =
 export const RAG_ISSUES_QUERY = defineQuery(
   `*[_type=="ragIssue" && defined(slug.current)]|order(issueNumber desc){_id,title,issueNumber,"slug":slug.current,cover,publishedAt}`,
 );
+
+/** Published Rag issues a creator contributed to — the profile "In the Rag" row.
+ *  Same shape as RAG_ISSUES_QUERY so ragIssueToCard maps it directly. */
+export const CREATOR_RAG_ISSUES_QUERY = defineQuery(
+  `*[_type=="ragIssue" && defined(slug.current) && defined(publishedAt) && count(contributors[creator._ref==$creatorId]) > 0]|order(issueNumber desc){_id,title,issueNumber,"slug":slug.current,cover,publishedAt}`,
+);
 // Rag issues by id — to enrich spinner-rack items (which store only the id) with
 // their public cover + blurb for the shelf page. `description` is plain text.
 export const RAG_ISSUES_BY_IDS_QUERY = defineQuery(

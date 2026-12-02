@@ -11116,6 +11116,13 @@
               },
               "optional": true
             },
+            "creatorInRagHeading": {
+              "type": "objectAttribute",
+              "value": {
+                "type": "string"
+              },
+              "optional": true
+            },
             "creatorStoresHeading": {
               "type": "objectAttribute",
               "value": {

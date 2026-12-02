@@ -2388,6 +2388,13 @@ export default defineType({
             "Heads the grid of comics this creator worked on but doesn’t own (confirmed collaborator credits). No {name} — it sits on their own profile.",
         }),
         defineField({
+          name: "creatorInRagHeading",
+          title: "Creator page — “in the Rag” heading",
+          type: "string",
+          description:
+            "Heads the grid of published ND Riot Rag issues this creator contributed to. No {name} — it's on their own profile.",
+        }),
+        defineField({
           name: "creatorStoresHeading",
           title: "Creator page — stores-that-carry heading",
           type: "string",

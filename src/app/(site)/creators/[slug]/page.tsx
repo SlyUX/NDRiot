@@ -23,7 +23,7 @@ import { ShareBar } from "@/components/share-bar";
 import { Badge } from "@/components/ui/badge";
 import { externalHref, hostLabel } from "@/lib/utils";
 import { Section } from "@/components/ui/section";
-import { bookToCard, creatorToCard } from "@/lib/card-mappers";
+import { bookToCard, creatorToCard, ragIssueToCard } from "@/lib/card-mappers";
 import { formatPlace } from "@/lib/place";
 import { isUpcomingDate } from "@/lib/conventions";
 import { pageMetadata } from "@/lib/page-metadata";
@@ -38,6 +38,7 @@ import { fetchFeed } from "@/lib/feed-parse";
 import {
   safeFetch,
   freshFetch,
+  CREATOR_RAG_ISSUES_QUERY,
   CREATOR_QUERY,
   CREATOR_UPDATES_QUERY,
   CREATOR_APPEARANCES_QUERY,
@@ -57,6 +58,7 @@ import type {
   CreatorCollaboration,
   CreatorDetail,
   CreatorSummary,
+  RagIssueSummary,
   StripSummary,
   UpdateFeedItem,
 } from "@/lib/types";
@@ -238,6 +240,13 @@ export default async function CreatorPage({
   // the reciprocal of a comic's Credits. Alphabetical, never ranked (§3).
   const collaborations = await safeFetch<CreatorCollaboration[]>(
     CREATOR_COLLABORATIONS_QUERY,
+    { creatorId: creator._id },
+    [],
+  );
+
+  // Published ND Riot Rag issues they contributed to — the "In the Rag" row.
+  const ragIssues = await safeFetch<RagIssueSummary[]>(
+    CREATOR_RAG_ISSUES_QUERY,
     { creatorId: creator._id },
     [],
   );
@@ -524,6 +533,17 @@ export default async function CreatorPage({
               // factual credit, never a ranking signal).
               eyebrow: collab.roles?.filter(Boolean).join(", ") || undefined,
             }))}
+            columns={5}
+            padding="md"
+            emptyMessage=""
+          />
+        )}
+
+        {ragIssues.length > 0 && (
+          <ContentCardGrid
+            heading={settings.sections.creatorInRagHeading}
+            headingSize="sm"
+            cards={ragIssues.map(ragIssueToCard)}
             columns={5}
             padding="md"
             emptyMessage=""
