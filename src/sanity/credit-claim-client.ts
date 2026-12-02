@@ -32,11 +32,17 @@ function client(): SanityClient {
 }
 
 export type CreditClaimStatus = 'open' | 'claimed' | 'revoked'
+/** What the claim links to: a comic `book` (default) or a Rag `ragIssue`. */
+export type CreditClaimTarget = 'book' | 'ragIssue'
 
 export interface CreditClaim {
   _id: string
   token: string
+  /** Null on links minted before Rag support — treat null as 'book'. */
+  targetType: CreditClaimTarget | null
+  /** The TARGET document's published id — a book or a ragIssue. */
   bookId: string
+  /** The `_key` of the credit (book) or contributor (ragIssue) to relink. */
   creditKey: string
   roles: string[] | null
   name: string | null
@@ -56,8 +62,10 @@ export async function getOrCreateClaim(input: {
   creditKey: string
   roles: string[]
   name: string
-  inviterId: string
+  inviterId: string | null
+  targetType?: CreditClaimTarget
 }): Promise<CreditClaim | null> {
+  const targetType = input.targetType ?? 'book'
   try {
     const existing = await client().fetch<CreditClaim | null>(
       `*[_type=="creditClaim" && bookId==$b && creditKey==$k && status=="open"][0]`,
@@ -68,6 +76,7 @@ export async function getOrCreateClaim(input: {
     const doc: CreditClaim = {
       _id: `creditclaim.${token}`,
       token,
+      targetType,
       bookId: input.bookId,
       creditKey: input.creditKey,
       roles: input.roles,

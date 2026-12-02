@@ -158,9 +158,13 @@ export async function createCreditClaim(
 
 /**
  * The invitee claims a credit via its link, as one of their creators. Claiming
- * IS consent, so the credit is linked AND confirmed in one step (it skips the
- * inbox). Relinks the plain-name credit (by _key) on the published comic and any
- * pending draft: sets the creator reference, confirmed:true, and clears name.
+ * IS consent, so the credit is linked (and, for a comic, confirmed) in one step,
+ * skipping the inbox. Relinks the plain-name entry (by _key) on the published
+ * target and any pending draft: sets the creator reference and clears the name.
+ *
+ * Works for both claim targets: a comic's `credits[]` (sets confirmed:true, the
+ * name field is `name`) or a Rag issue's `contributors[]` (no confirm flag —
+ * submitting + being accepted is the consent — the name field is `customName`).
  */
 export async function claimCredit(token: string): Promise<CreditResult> {
   const session = await auth()
@@ -183,28 +187,33 @@ export async function claimCredit(token: string): Promise<CreditResult> {
     return { ok: false, error: 'Temporarily unavailable — please try again shortly.' }
   }
 
-  // Relink the plain-name credit by _key on the published comic + any draft.
-  // Only touch a credit that is still a plain name (not already linked).
+  // Target: a comic (credits[]/name/confirmed) or a Rag issue (contributors[]/
+  // customName, no confirm flag). The array name is a controlled constant, never
+  // user input, so interpolating it into GROQ/patch paths is safe.
+  const isRag = claim.targetType === 'ragIssue'
+  const arrayField = isRag ? 'contributors' : 'credits'
+  const nameField = isRag ? 'customName' : 'name'
+  const key = claim.creditKey
+
+  // Relink the plain-name entry by _key on the published target + any draft.
+  // Only touch an entry that is still a plain name (not already linked).
   let touched = false
   try {
     for (const id of [claim.bookId, `drafts.${claim.bookId}`]) {
       const doc = await client.fetch<{
-        credits?: { _key: string; hasCreator?: boolean }[]
-      } | null>(`*[_id==$id][0]{credits[]{_key,"hasCreator":defined(creator)}}`, { id })
-      const match = (doc?.credits ?? []).find(
-        (c) => c._key === claim.creditKey && !c.hasCreator,
-      )
+        entries?: { _key: string; hasCreator?: boolean }[]
+      } | null>(`*[_id==$id][0]{"entries":${arrayField}[]{_key,"hasCreator":defined(creator)}}`, {
+        id,
+      })
+      const match = (doc?.entries ?? []).find((c) => c._key === key && !c.hasCreator)
       if (!match) continue
       await client
         .patch(id)
         .set({
-          [`credits[_key=="${claim.creditKey}"].creator`]: {
-            _type: 'reference',
-            _ref: creatorId,
-          },
-          [`credits[_key=="${claim.creditKey}"].confirmed`]: true,
+          [`${arrayField}[_key=="${key}"].creator`]: { _type: 'reference', _ref: creatorId },
+          ...(isRag ? {} : { [`${arrayField}[_key=="${key}"].confirmed`]: true }),
         })
-        .unset([`credits[_key=="${claim.creditKey}"].name`])
+        .unset([`${arrayField}[_key=="${key}"].${nameField}`])
         .commit()
       touched = true
     }
@@ -218,6 +227,6 @@ export async function claimCredit(token: string): Promise<CreditResult> {
   await markClaimed(token, creatorId)
   revalidatePath('/me')
   revalidatePath('/creators/[slug]', 'page')
-  revalidatePath('/comics/[slug]', 'page')
+  revalidatePath(isRag ? '/magazine/[slug]' : '/comics/[slug]', 'page')
   return { ok: true }
 }

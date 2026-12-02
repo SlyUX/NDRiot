@@ -75,9 +75,14 @@ export default async function ClaimPage({
     { bookId: claim.bookId, inviterId: claim.inviterId ?? "" },
     { book: null, inviter: null },
   );
-  const title = context.book?.title ?? "a comic";
+  // A claim points at a comic (default) or a Rag issue; only the label and the
+  // link target differ (CLAIM_CONTEXT_QUERY is id-based, so it covers both).
+  const isRag = claim.targetType === "ragIssue";
+  const title = context.book?.title ?? (isRag ? "the issue" : "a comic");
   const roles = (claim.roles ?? []).join(", ");
-  const comicHref = context.book?.slug ? `/comics/${context.book.slug}` : null;
+  const comicHref = context.book?.slug
+    ? `${isRag ? "/magazine" : "/comics"}/${context.book.slug}`
+    : null;
   const body = c.claimBody
     .replace("{roles}", roles)
     .replace("{title}", title);
