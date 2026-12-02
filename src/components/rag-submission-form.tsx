@@ -29,6 +29,8 @@ export interface RagSubmitCopy {
   samplesLabel: string
   samplesHelp: string
   linkLabel: string
+  optInLabel: string
+  optInConsent: string
   button: string
   success: string
 }
@@ -232,6 +234,22 @@ export function RagSubmissionForm({
           className={fieldClass}
         />
         {errors.samples && <p className="text-destructive text-xs">{errors.samples}</p>}
+      </div>
+
+      {/* Extended Edition opt-in — uncontrolled checkbox; the server reads
+          `optIn` from FormData and stores the consent on the submission. */}
+      <div className="space-y-1.5">
+        <label htmlFor="optIn" className="flex items-start gap-2.5 text-sm">
+          <input
+            id="optIn"
+            name="optIn"
+            type="checkbox"
+            defaultChecked={values?.optIn ?? false}
+            className="accent-primary mt-0.5 size-4 shrink-0"
+          />
+          <span>{copy.optInLabel}</span>
+        </label>
+        <p className={cn(hintClass, 'pl-[1.625rem]')}>{copy.optInConsent}</p>
       </div>
 
       {summary}

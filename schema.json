@@ -3752,6 +3752,13 @@
         },
         "optional": true
       },
+      "extendedEditionOptIn": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "boolean"
+        },
+        "optional": true
+      },
       "submittedAt": {
         "type": "objectAttribute",
         "value": {
@@ -4182,6 +4189,13 @@
         "optional": true
       },
       "submissionsOpen": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "boolean"
+        },
+        "optional": true
+      },
+      "openCall": {
         "type": "objectAttribute",
         "value": {
           "type": "boolean"
@@ -10249,6 +10263,20 @@
               "optional": true
             },
             "ragSubmitLinkLabel": {
+              "type": "objectAttribute",
+              "value": {
+                "type": "string"
+              },
+              "optional": true
+            },
+            "ragSubmitOptInLabel": {
+              "type": "objectAttribute",
+              "value": {
+                "type": "string"
+              },
+              "optional": true
+            },
+            "ragSubmitOptInConsent": {
               "type": "objectAttribute",
               "value": {
                 "type": "string"

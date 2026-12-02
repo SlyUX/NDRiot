@@ -844,6 +844,8 @@ export interface SiteSettings {
     ragSubmitSamplesLabel: string;
     ragSubmitSamplesHelp: string;
     ragSubmitLinkLabel: string;
+    ragSubmitOptInLabel: string;
+    ragSubmitOptInConsent: string;
     ragSubmitButton: string;
     ragSubmitSuccess: string;
     ragSubmitNote: string;
@@ -2026,7 +2028,7 @@ const DEFAULTS: SiteSettings = {
     ragOtherHeading: "Other issues",
     ragSubmitHeading: "Submit to this issue",
     ragSubmitIntro:
-      "ND Riot creators can pitch work for this issue while submissions are open. Tell us what you have in mind and show us a little of your work.",
+      "Pitch work for this issue while submissions are open. Tell us what you have in mind and show us a little of your work.",
     ragSubmitIssueLabel: "Which issue",
     ragSubmitPitchLabel: "What do you have in mind?",
     ragSubmitPitchHelp: "Up to 750 words.",
@@ -2035,11 +2037,14 @@ const DEFAULTS: SiteSettings = {
     ragSubmitSamplesHelp:
       "Upload a few images or paste a link (Google Drive, Dropbox, a portfolio). Optional if you already have comics or strips with previews on ND Riot.",
     ragSubmitLinkLabel: "Or a link to your work",
+    ragSubmitOptInLabel: "Include my work in the free digital edition",
+    ragSubmitOptInConsent:
+      "If it isn’t selected for print, you’re OK with it appearing in ND Riot’s free digital Extended Edition (all-ages and teen work only).",
     ragSubmitButton: "Send submission",
     ragSubmitSuccess:
       "Thanks — we’ve got your submission and we’ll be in touch. Watch your inbox.",
     ragSubmitNote:
-      "Submissions are open to ND Riot creators. Sign in with your creator account to submit.",
+      "Sign in to submit. Some issues are open to everyone; others are for ND Riot creators.",
     ragBannerText: "Submissions are open for {issue}!",
     navSubmitSublabel: "Submit",
     genreBooksHeading: "Comics",

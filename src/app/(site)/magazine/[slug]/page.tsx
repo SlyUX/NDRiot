@@ -70,13 +70,18 @@ export default async function RagIssuePage({
       {},
       [],
     );
+    // Open-call issues take any signed-in community member; others stay
+    // creator-only. (openCall comes from the open-submissions projection.)
+    const openCall =
+      openIssues.find((i) => i._id === issue._id)?.openCall ?? false;
+    const canSubmit = Boolean(email) && (isCreator || openCall);
     submission = (
       <div className="space-y-5">
         <SectionHeading as="h2" size="sm">
           {s.ragSubmitHeading}
         </SectionHeading>
         <p className="text-foreground/85 max-w-prose text-sm">{s.ragSubmitIntro}</p>
-        {isCreator ? (
+        {canSubmit ? (
           <RagSubmissionForm
             copy={{
               heading: s.ragSubmitHeading,
@@ -88,6 +93,8 @@ export default async function RagIssuePage({
               samplesLabel: s.ragSubmitSamplesLabel,
               samplesHelp: s.ragSubmitSamplesHelp,
               linkLabel: s.ragSubmitLinkLabel,
+              optInLabel: s.ragSubmitOptInLabel,
+              optInConsent: s.ragSubmitOptInConsent,
               button: s.ragSubmitButton,
               success: s.ragSubmitSuccess,
             }}

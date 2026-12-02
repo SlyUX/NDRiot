@@ -147,6 +147,15 @@ export default defineType({
         'Turn on to accept creator submissions for this issue. The dates below (optional) narrow the window; with no dates, it stays open until you turn this off.',
     }),
     defineField({
+      name: 'openCall',
+      title: 'Open call (anyone can submit)',
+      type: 'boolean',
+      fieldset: 'submissions',
+      initialValue: false,
+      description:
+        'When on, any signed-in community member can submit to this issue — not just creators with a profile. Leave off to keep this issue creator-only. (Has no effect unless Submissions open is also on.)',
+    }),
+    defineField({
       name: 'submissionsFrom',
       title: 'Open from',
       type: 'date',

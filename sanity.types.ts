@@ -645,6 +645,7 @@ export type RagSubmission = {
     } & ImageWithAlt
   >;
   workSampleLink?: string;
+  extendedEditionOptIn?: boolean;
   submittedAt?: string;
 };
 
@@ -710,6 +711,7 @@ export type RagIssue = {
   }>;
   publishedAt?: string;
   submissionsOpen?: boolean;
+  openCall?: boolean;
   submissionsFrom?: string;
   submissionsUntil?: string;
 };
@@ -1632,6 +1634,8 @@ export type SiteSettings = {
     ragSubmitSamplesLabel?: string;
     ragSubmitSamplesHelp?: string;
     ragSubmitLinkLabel?: string;
+    ragSubmitOptInLabel?: string;
+    ragSubmitOptInConsent?: string;
     ragSubmitButton?: string;
     ragSubmitSuccess?: string;
     ragSubmitNote?: string;
@@ -4709,12 +4713,13 @@ export type RAG_ISSUE_QUERY_RESULT = {
 
 // Source: src/lib/queries.ts
 // Variable: RAG_OPEN_SUBMISSIONS_QUERY
-// Query: *[_type=="ragIssue" && defined(slug.current) && submissionsOpen == true && (!defined(submissionsFrom) || dateTime(submissionsFrom + "T00:00:00Z") <= dateTime(now())) && (!defined(submissionsUntil) || dateTime(submissionsUntil + "T23:59:59Z") >= dateTime(now()))]|order(issueNumber asc){_id,title,issueNumber,"slug":slug.current}
+// Query: *[_type=="ragIssue" && defined(slug.current) && submissionsOpen == true && (!defined(submissionsFrom) || dateTime(submissionsFrom + "T00:00:00Z") <= dateTime(now())) && (!defined(submissionsUntil) || dateTime(submissionsUntil + "T23:59:59Z") >= dateTime(now()))]|order(issueNumber asc){_id,title,issueNumber,"slug":slug.current,"openCall":openCall == true}
 export type RAG_OPEN_SUBMISSIONS_QUERY_RESULT = Array<{
   _id: string;
   title: string;
   issueNumber: number;
   slug: string;
+  openCall: boolean | false;
 }>;
 
 // Source: src/lib/queries.ts
@@ -5630,7 +5635,7 @@ declare module "@sanity/client" {
     '*[_type=="ragIssue" && _id in $ids && defined(slug.current)]{_id,title,issueNumber,"slug":slug.current,cover,"descriptionText":description}': RAG_ISSUES_BY_IDS_QUERY_RESULT;
     '*[_type=="ragIssue" && defined(slug.current)]|order(issueNumber desc)[0]{\n  _id,title,issueNumber,publishedAt,description,cover,"pdfUrl":pdfFile.asset->url,\n  buyLinks[]{kind,label,url,endDate,"expired": defined(endDate) && dateTime(endDate + "T23:59:59Z") < dateTime(now())},\n  toc,\n  contributors[]{_key,section,role,customName,"creatorName":creator->name,"creatorSlug":creator->slug.current}\n}': RAG_LATEST_QUERY_RESULT;
     '*[_type=="ragIssue" && slug.current==$slug][0]{\n  _id,title,issueNumber,publishedAt,description,cover,"pdfUrl":pdfFile.asset->url,\n  "acceptingSubmissions": submissionsOpen == true && (!defined(submissionsFrom) || dateTime(submissionsFrom + "T00:00:00Z") <= dateTime(now())) && (!defined(submissionsUntil) || dateTime(submissionsUntil + "T23:59:59Z") >= dateTime(now())),\n  buyLinks[]{kind,label,url,endDate,"expired": defined(endDate) && dateTime(endDate + "T23:59:59Z") < dateTime(now())},\n  toc,\n  contributors[]{_key,section,role,customName,"creatorName":creator->name,"creatorSlug":creator->slug.current}\n}': RAG_ISSUE_QUERY_RESULT;
-    '*[_type=="ragIssue" && defined(slug.current) && submissionsOpen == true && (!defined(submissionsFrom) || dateTime(submissionsFrom + "T00:00:00Z") <= dateTime(now())) && (!defined(submissionsUntil) || dateTime(submissionsUntil + "T23:59:59Z") >= dateTime(now()))]|order(issueNumber asc){_id,title,issueNumber,"slug":slug.current}': RAG_OPEN_SUBMISSIONS_QUERY_RESULT;
+    '*[_type=="ragIssue" && defined(slug.current) && submissionsOpen == true && (!defined(submissionsFrom) || dateTime(submissionsFrom + "T00:00:00Z") <= dateTime(now())) && (!defined(submissionsUntil) || dateTime(submissionsUntil + "T23:59:59Z") >= dateTime(now()))]|order(issueNumber asc){_id,title,issueNumber,"slug":slug.current,"openCall":openCall == true}': RAG_OPEN_SUBMISSIONS_QUERY_RESULT;
     'count(*[_type in ["book","strip"] && creator._ref==$id && (defined(cover) || defined(image))])': RAG_CREATOR_PREVIEW_COUNT_QUERY_RESULT;
     '*[_type=="book" && defined(slug.current)]|order(title asc){\n  _id,title,"slug":slug.current,cover,maturityRating,\n  "creatorId":creator._ref,creator->{name,"slug":slug.current}\n}': SPINNER_BOOK_PICKER_QUERY_RESULT;
     '*[_type=="book" && _id==$id][0]{\n  _id,title,"slug":slug.current,cover,maturityRating,\n  "descriptionText":pt::text(description),\n  "creatorId":creator._ref,creator->{name,"slug":slug.current}\n}': SPINNER_BOOK_QUERY_RESULT;

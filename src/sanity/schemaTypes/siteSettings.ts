@@ -1628,6 +1628,21 @@ export default defineType({
           description: 'e.g. "Or a link (Google Drive, Dropbox, portfolio…)".',
         }),
         defineField({
+          name: "ragSubmitOptInLabel",
+          title: "Rag submit — digital-edition opt-in label",
+          type: "string",
+          description:
+            'The checkbox label — e.g. "Include my work in the free digital edition".',
+        }),
+        defineField({
+          name: "ragSubmitOptInConsent",
+          title: "Rag submit — digital-edition consent line",
+          type: "text",
+          rows: 2,
+          description:
+            "The consent line under the opt-in checkbox. Say plainly what opting in means (Extended Edition, all-ages/teen only).",
+        }),
+        defineField({
           name: "ragSubmitButton",
           title: "Rag submit — submit button",
           type: "string",
@@ -1642,11 +1657,11 @@ export default defineType({
         }),
         defineField({
           name: "ragSubmitNote",
-          title: "Rag submit — note for non-creators",
+          title: "Rag submit — note for non-eligible visitors",
           type: "text",
           rows: 2,
           description:
-            "Shown on an open issue’s page to readers who aren’t signed-in ND Riot creators (submissions are creator-only).",
+            "Shown on an open issue’s page to visitors who can’t submit yet (signed out, or a non-creator on a creator-only issue).",
         }),
         defineField({
           name: "ragBannerText",

@@ -138,6 +138,14 @@ export default defineType({
       description: 'A link to current work (Drive, Dropbox, portfolio, etc.).',
     }),
     defineField({
+      name: 'extendedEditionOptIn',
+      title: 'Digital Extended Edition opt-in',
+      type: 'boolean',
+      readOnly: true,
+      description:
+        'The submitter agreed to include this work in the free digital Extended Edition if it is not selected for print.',
+    }),
+    defineField({
       name: 'submittedAt',
       title: 'Submitted',
       type: 'datetime',

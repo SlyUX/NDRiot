@@ -40,7 +40,7 @@ export type RagSubmissionState = {
   status: 'idle' | 'success' | 'error'
   message?: string
   fieldErrors?: Partial<Record<FieldName, string>>
-  values?: { issueId: string; pitch: string; pageCount: string; workSampleLink: string }
+  values?: { issueId: string; pitch: string; pageCount: string; workSampleLink: string; optIn: boolean }
 }
 
 export async function submitRagSubmission(
@@ -55,6 +55,9 @@ export async function submitRagSubmission(
     pitch: String(formData.get('pitch') ?? '').trim(),
     pageCount: String(formData.get('pageCount') ?? '').trim(),
     workSampleLink: String(formData.get('workSampleLink') ?? '').trim(),
+    // Extended Edition opt-in: include this work in the free digital edition if
+    // it's not selected for print (consent captured per-submission).
+    optIn: formData.get('optIn') === 'on',
   }
 
   const session = await auth()
@@ -72,27 +75,34 @@ export async function submitRagSubmission(
     return { status: 'error', message: 'Submissions are temporarily unavailable — please try again shortly.', values }
   }
 
-  // Creator-only: resolve the signed-in creator's public identity (denormalized
-  // onto the submission, since it lives in a different dataset than the creator).
+  // Resolve the signed-in person's creator identity IF they have one. An
+  // open-call issue takes any signed-in community member; a normal issue stays
+  // creator-only. Creator identity is denormalized onto the submission (it lives
+  // in a different dataset than the creator profile).
   const ownedCreatorIds = [...new Set(await creatorsOwnedBy(email))]
-  if (ownedCreatorIds.length === 0) {
-    return { status: 'error', message: 'Submissions are open to ND Riot creators — add a creator profile first.', values }
-  }
   const ownedDocs =
-    (await prod.fetch<{ _id: string; _type: string; name: string | null; slug: string | null }[]>(
-      OWNED_DOCS_QUERY,
-      { ids: ownedCreatorIds },
-    )) ?? []
-  const creator = ownedDocs.find((d) => d._type === 'creator')
-  if (!creator) {
-    return { status: 'error', message: 'Submissions are open to ND Riot creators.', values }
-  }
+    ownedCreatorIds.length > 0
+      ? ((await prod.fetch<{ _id: string; _type: string; name: string | null; slug: string | null }[]>(
+          OWNED_DOCS_QUERY,
+          { ids: ownedCreatorIds },
+        )) ?? [])
+      : []
+  const creator = ownedDocs.find((d) => d._type === 'creator') ?? null
 
   // The chosen issue must still be accepting submissions (re-checked here).
   const openIssues = (await prod.fetch(RAG_OPEN_SUBMISSIONS_QUERY)) ?? []
   const issue = openIssues.find((i) => i._id === values.issueId) ?? openIssues[0] ?? null
   if (!issue) {
     return { status: 'error', fieldErrors: { issue: 'Submissions are closed for this issue.' }, values }
+  }
+
+  // Non-creators may submit only to an open-call issue.
+  if (!creator && !issue.openCall) {
+    return {
+      status: 'error',
+      message: 'Submissions for this issue are open to ND Riot creators — add a creator profile first.',
+      values,
+    }
   }
 
   const fieldErrors: NonNullable<RagSubmissionState['fieldErrors']> = {}
@@ -114,8 +124,11 @@ export async function submitRagSubmission(
     .filter((f): f is File => f instanceof File && f.size > 0)
   const workSampleLink = normalizeUrl(values.workSampleLink) ?? undefined
   if (files.length === 0 && !workSampleLink) {
-    const previewCount =
-      (await prod.fetch<number>(RAG_CREATOR_PREVIEW_COUNT_QUERY, { id: creator._id })) ?? 0
+    // A community member with no profile has no previewable work, so samples are
+    // required; a creator with existing work on the site can skip them.
+    const previewCount = creator
+      ? ((await prod.fetch<number>(RAG_CREATOR_PREVIEW_COUNT_QUERY, { id: creator._id })) ?? 0)
+      : 0
     if (previewCount === 0) {
       return {
         status: 'error',
@@ -163,13 +176,18 @@ export async function submitRagSubmission(
       issueTitle: issue.title,
       issueNumber: issue.issueNumber,
       issueSlug: issue.slug,
-      creatorId: creator._id,
-      creatorName: creator.name ?? undefined,
-      creatorSlug: creator.slug ?? undefined,
+      ...(creator
+        ? {
+            creatorId: creator._id,
+            creatorName: creator.name ?? undefined,
+            creatorSlug: creator.slug ?? undefined,
+          }
+        : {}),
       submitterName: submitterName ?? undefined,
       submitterEmail: email,
       pitch: values.pitch,
       pageCount: pages,
+      ...(values.optIn ? { extendedEditionOptIn: true } : {}),
       ...(workSampleImages.length ? { workSampleImages } : {}),
       ...(workSampleLink ? { workSampleLink } : {}),
       submittedAt: new Date().toISOString(),
@@ -191,7 +209,13 @@ export async function submitRagSubmission(
       }),
       replyTo: REPLY_TO,
     }),
-    notifyTeam({ email, creatorName: creator.name ?? 'A creator', issueLabel, pages, pitch: values.pitch }),
+    notifyTeam({
+      email,
+      creatorName: creator?.name ?? submitterName ?? 'A community member',
+      issueLabel,
+      pages,
+      pitch: values.pitch,
+    }),
   ])
 
   return { status: 'success' }
