@@ -1520,6 +1520,9 @@ export type SiteSettings = {
     mediaHeading?: string;
     viewAllLabel?: string;
     viewMoreLabel?: string;
+    viewAllComicsLabel?: string;
+    viewAllCreatorsLabel?: string;
+    viewAllStripsLabel?: string;
     forCreatorsHeading?: string;
     forCreators?: {
       conventions?: {

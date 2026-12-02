@@ -724,6 +724,13 @@ export interface SiteSettings {
     mediaHeading: string;
     viewAllLabel: string;
     viewMoreLabel: string;
+    /** Per-row "view all" labels for the home directory rows — each names its
+     *  own destination ("All Comics", "All Creators", "All Strips") instead of a
+     *  generic "View all". The generic `viewAllLabel` stays for /me and
+     *  /notifications. */
+    viewAllComicsLabel: string;
+    viewAllCreatorsLabel: string;
+    viewAllStripsLabel: string;
     /** The "For Creators" funnel row beneath Creators — a heading + one card per
      *  creator-facing area (icon + blurb linking to the section, not a listing). */
     forCreatorsHeading: string;
@@ -1912,6 +1919,9 @@ const DEFAULTS: SiteSettings = {
     mediaHeading: "Media Outlets",
     viewAllLabel: "View all",
     viewMoreLabel: "View more",
+    viewAllComicsLabel: "All Comics",
+    viewAllCreatorsLabel: "All Creators",
+    viewAllStripsLabel: "All Strips",
     forCreatorsHeading: "For Creators",
     forCreators: {
       conventions: {

@@ -9526,6 +9526,27 @@
               },
               "optional": true
             },
+            "viewAllComicsLabel": {
+              "type": "objectAttribute",
+              "value": {
+                "type": "string"
+              },
+              "optional": true
+            },
+            "viewAllCreatorsLabel": {
+              "type": "objectAttribute",
+              "value": {
+                "type": "string"
+              },
+              "optional": true
+            },
+            "viewAllStripsLabel": {
+              "type": "objectAttribute",
+              "value": {
+                "type": "string"
+              },
+              "optional": true
+            },
             "forCreatorsHeading": {
               "type": "objectAttribute",
               "value": {

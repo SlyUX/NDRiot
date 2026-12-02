@@ -372,7 +372,7 @@ export default async function Home({
           }
           padding="md"
           viewAllHref="/comics"
-          viewAllLabel={settings.home.viewAllLabel}
+          viewAllLabel={settings.home.viewAllComicsLabel}
           emptyMessage={
             booksFiltering ? settings.empty.filteredBooks : settings.empty.books
           }
@@ -407,7 +407,7 @@ export default async function Home({
           }
           padding="md"
           viewAllHref="/creators"
-          viewAllLabel={settings.home.viewAllLabel}
+          viewAllLabel={settings.home.viewAllCreatorsLabel}
           emptyMessage={
             creatorsFiltering
               ? settings.empty.filteredCreators
@@ -446,7 +446,7 @@ export default async function Home({
             scroll
             padding="md"
             viewAllHref="/comics?tab=strips"
-            viewAllLabel={settings.home.viewAllLabel}
+            viewAllLabel={settings.home.viewAllStripsLabel}
             emptyMessage=""
           />
         )}

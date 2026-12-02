@@ -292,10 +292,11 @@ export function Hero({
             {/* The four refusals, inline under the identity text (§2 copy from
                 the home settings) — logged-out only, since this whole strip is. */}
             {principles}
-            {/* Hidden on mobile — the nav's Join and the pink Join band already
-                carry the CTA there; this keeps the mobile hero tight. */}
+            {/* Shown on every size — the identity line's calls to action, under
+                the subhead on mobile too (the nav Join and pink Join band stay
+                as well, but the hero carries its own CTA here). */}
             {ctas.length > 0 && (
-              <div className="hidden flex-wrap gap-3 md:flex">
+              <div className="flex flex-wrap gap-3">
                 {ctas.map((cta, i) => (
                   <Button
                     key={cta.href}

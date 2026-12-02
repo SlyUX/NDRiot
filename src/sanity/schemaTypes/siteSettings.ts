@@ -1069,6 +1069,27 @@ export default defineType({
             'The homepage rows open with two rows and reveal the next two on this button, e.g. "View more". "View all" (above) still links to the complete listing.',
         }),
         defineField({
+          name: "viewAllComicsLabel",
+          title: 'Comics row — "view all" link label',
+          type: "string",
+          description:
+            'The link from the home Comics row to the full listing, e.g. "All Comics".',
+        }),
+        defineField({
+          name: "viewAllCreatorsLabel",
+          title: 'Creators row — "view all" link label',
+          type: "string",
+          description:
+            'The link from the home Creators row to the full listing, e.g. "All Creators".',
+        }),
+        defineField({
+          name: "viewAllStripsLabel",
+          title: 'Strips row — "view all" link label',
+          type: "string",
+          description:
+            'The link from the home Strips row to the Comics page\'s Strips tab, e.g. "All Strips".',
+        }),
+        defineField({
           name: "forCreatorsHeading",
           title: '"For Creators" row heading',
           type: "string",
