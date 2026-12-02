@@ -186,7 +186,7 @@ export function UserNav({
         }
         className={cn(
           "group focus-visible:ring-ring flex flex-col items-center justify-end gap-1 text-[10px] font-bold tracking-wide uppercase transition-colors focus-visible:ring-2 focus-visible:-outline-offset-2 focus-visible:outline-none",
-          variant === "bar" ? "px-3 py-2.5" : "py-2.5 leading-none",
+          variant === "bar" ? "px-3 py-2.5" : "px-2 py-2.5 leading-none",
         )}
       >
         <TabInner item={item} active={active} avatarUrl={avatarUrl} />
@@ -209,15 +209,16 @@ export function UserNav({
         </nav>
       </div>
 
-      {/* Phones: fixed rounded island, detached from the edges so it floats and
-          clears rounded device corners (esp. iOS). --app-nav is an opaque deep
-          magenta (brand pink darkened) so the island reads as a pink app-layer
-          surface but stays legible over scrolling content — a translucent pink
-          tint failed that. Contrast recorded with the token in globals.css. */}
+      {/* Phones: fixed rounded island, centered and sized to its content (w-fit)
+          rather than spanning the width, floating clear of rounded device corners
+          (esp. iOS). --app-nav is an opaque deep magenta (brand pink darkened) so
+          the island reads as a pink app-layer surface but stays legible over
+          scrolling content — a translucent pink tint failed that. Contrast
+          recorded with the token in globals.css. */}
       <nav
         aria-label="Your dashboard"
         className={cn(
-          "border-primary/40 bg-app-nav fixed inset-x-3 bottom-3 z-40 grid items-end rounded-full border px-2 shadow-[0_2px_20px_rgba(0,0,0,0.6)] md:hidden",
+          "border-primary/40 bg-app-nav fixed bottom-3 left-1/2 z-40 grid w-fit -translate-x-1/2 items-end rounded-full border px-2 shadow-[0_2px_20px_rgba(0,0,0,0.6)] md:hidden",
           items.length >= 6
             ? "grid-cols-6"
             : items.length === 5
