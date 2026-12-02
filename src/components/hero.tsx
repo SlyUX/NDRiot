@@ -261,6 +261,10 @@ export function Hero({
         priority
         className="-z-20 object-cover"
       />
+      {/* Mobile only: a frosted blur over the background art, so the dense collage
+          reads as a soft glossy field behind the tight phone hero. Sits above the
+          image (which is -z-20) so it blurs it; desktop keeps the art sharp. */}
+      <div className="absolute inset-0 -z-10 backdrop-blur-sm md:hidden" />
       {/* A flat wash for a legibility floor, plus edge-darkening so text sits on
           the quietest part of the collage. */}
       <div className="absolute inset-0 -z-10 bg-black/75" />

@@ -216,6 +216,29 @@
     scroll-behavior: auto !important;
   }
 }
+/* Native <details> accordions (mobile nav panels, intake-form sections) ease
+   open and closed instead of snapping. Pure CSS: interpolate-size lets the
+   content animate to/from its auto height, and transition-behavior:allow-discrete
+   carries content-visibility through the transition so the closing panel stays
+   visible while it collapses. Gated on no-preference so reduced-motion keeps the
+   native instant toggle; degrades to instant in browsers without
+   ::details-content (e.g. Firefox). */
+@media (prefers-reduced-motion: no-preference) {
+  :root {
+    interpolate-size: allow-keywords;
+  }
+  details::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition:
+      block-size 260ms ease,
+      content-visibility 260ms ease allow-discrete;
+  }
+  details[open]::details-content {
+    block-size: auto;
+  }
+}
+
 /* Strips gallery — the inline reader slides down on open, pushing the
    thumbnails below it down. grid-template-rows 0fr→1fr animates to auto height
    (no fixed max); the reduced-motion reset above collapses it to instant. */

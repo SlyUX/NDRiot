@@ -23,6 +23,7 @@ export function HorizontalScroller({
   children,
   className,
   rows = 1,
+  stackOnMobile = false,
 }: {
   children: React.ReactNode
   className?: string
@@ -32,6 +33,12 @@ export function HorizontalScroller({
    * one row from sm up. Desktop is always one row.
    */
   rows?: 1 | 2
+  /**
+   * On phones, lay the children out as a full-width vertical column (natural
+   * page scroll, no sideways swipe) and switch to the horizontal strip from sm
+   * up. Overrides `rows` on phones. The arrows are desktop-only regardless.
+   */
+  stackOnMobile?: boolean
 }) {
   const ref = useRef<HTMLDivElement>(null)
   const [canLeft, setCanLeft] = useState(false)
@@ -75,6 +82,10 @@ export function HorizontalScroller({
           // Two rows on phones (grid flowing down columns), one row — a flex
           // strip — from sm up. `sm:flex` wins over `grid` at the breakpoint.
           rows === 2 ? 'grid grid-flow-col grid-rows-2 sm:flex' : 'flex',
+          // Stacked on phones: a vertical flex column with normal page scroll,
+          // becoming the horizontal strip from sm up.
+          stackOnMobile &&
+            'max-sm:snap-none max-sm:flex-col max-sm:overflow-x-visible max-sm:pb-0',
           // No visible scrollbar — the peeking card and the arrows are the cue.
           '[-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
           className,

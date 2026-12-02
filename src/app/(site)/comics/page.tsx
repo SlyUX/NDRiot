@@ -279,6 +279,7 @@ export default async function BooksPage({
             shown={books.length}
             total={result.total}
             pageSize={PAGE_SIZE}
+            auto
           />
         }
         emptyMessage={

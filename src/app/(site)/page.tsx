@@ -444,6 +444,7 @@ export default async function Home({
             aspectRatio="cover"
             columns={5}
             scroll
+            stackOnMobile
             padding="md"
             viewAllHref="/comics?tab=strips"
             viewAllLabel={settings.home.viewAllStripsLabel}

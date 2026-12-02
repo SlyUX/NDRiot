@@ -128,6 +128,7 @@ export default async function CreatorsPage({
             shown={creators.length}
             total={result.total}
             pageSize={PAGE_SIZE}
+            auto
           />
         }
         emptyMessage={

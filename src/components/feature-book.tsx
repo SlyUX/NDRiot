@@ -10,9 +10,10 @@ import { truncate } from "@/lib/utils";
 import { urlFor } from "@/sanity/image";
 
 /**
- * The featured book — the full cover flush left, filling the panel's height at
- * its native 2:3 (nothing cropped), with the title and blurb beside it. The
- * whole panel links to the book. Stays a two-column row down to phones.
+ * The featured book — on phones it stacks: the full cover on top at its native
+ * 2:3 (nothing cropped), title/CTA below (a vertical card). From sm up it's a
+ * two-column row — the cover flush left at that same 2:3, title and blurb beside
+ * it. The whole panel links to the book.
  *
  * Presentational + client-safe (no server-only deps), so both the server hero
  * and the client SpinnerRack (which swaps it on each spin) can render it.
@@ -34,12 +35,13 @@ export function FeatureBook({
   // which can't sit inside an anchor. So the cover, title, and CTA each link to
   // the book instead; `group` keeps the whole-panel hover affordance.
   return (
-    <div className="group border-border flex h-full min-h-[13rem] flex-row overflow-hidden border bg-black/40 sm:min-h-[26rem]">
-      {/* The cover fills the panel height at its native 2:3 (nothing cropped). */}
+    <div className="group border-border flex h-full flex-col overflow-hidden border bg-black/40 sm:min-h-[26rem] sm:flex-row">
+      {/* Phones: the whole cover, full width at its native 2:3. sm+: the cover
+          fills the panel height at that same 2:3. Nothing cropped either way. */}
       <Link
         href={href}
         aria-label={book.title}
-        className="focus-visible:ring-ring bg-muted relative aspect-[2/3] h-full w-auto shrink-0 overflow-hidden focus-visible:ring-2 focus-visible:outline-none"
+        className="focus-visible:ring-ring bg-muted relative aspect-[2/3] w-full shrink-0 overflow-hidden focus-visible:ring-2 focus-visible:outline-none sm:h-full sm:w-auto"
       >
         {book.cover ? (
           <Image
@@ -60,9 +62,7 @@ export function FeatureBook({
         )}
       </Link>
 
-      {/* pr-12 on mobile keeps the top lines clear of the Discover button in
-          the panel's corner; roomy uniform padding from sm up. */}
-      <div className="flex min-w-0 flex-1 flex-col justify-center gap-3 p-4 pr-12 sm:p-8">
+      <div className="flex min-w-0 flex-1 flex-col justify-center gap-3 p-4 sm:p-8">
         {book.creatorName && (
           <p className="text-primary truncate text-xs font-bold tracking-widest uppercase">
             {book.creatorName}

@@ -112,6 +112,13 @@ export interface ContentCardGridProps {
   scroll?: boolean
   /** Rows the scroller stacks on phones (see HorizontalScroller). */
   scrollRows?: 1 | 2
+  /**
+   * With `scroll`, stack the cards as a full-width vertical column on phones
+   * (natural page scroll, images lazy-loading as they enter view) and keep the
+   * horizontal scroller only from sm up. For rows that read better read top-to-
+   * bottom on a narrow screen than swiped sideways (the home Strips row).
+   */
+  stackOnMobile?: boolean
   /** Forwarded to the Section wrapper. */
   background?: SectionProps['background']
   padding?: SectionProps['padding']
@@ -141,6 +148,7 @@ export function ContentCardGrid({
   footer,
   scroll = false,
   scrollRows = 1,
+  stackOnMobile = false,
   background,
   padding,
   maxWidth,
@@ -206,6 +214,8 @@ export function ContentCardGrid({
                 // narrow for vertical covers, wider for horizontal list rows.
                 scroll && 'shrink-0 snap-start',
                 scroll && (layout === 'horizontal' ? 'w-72 sm:w-80' : 'w-40 sm:w-44 lg:w-56'),
+                // Stacked on phones: full-width cell, no fixed width or shrink-0.
+                scroll && stackOnMobile && 'max-sm:w-full max-sm:shrink',
               )}
             >
               {dividers && index > 0 && (
@@ -252,7 +262,9 @@ export function ContentCardGrid({
 
           // One scrolling row (browse) or a plain wrapping grid.
           const grid = scroll ? (
-            <HorizontalScroller rows={scrollRows}>{cells}</HorizontalScroller>
+            <HorizontalScroller rows={scrollRows} stackOnMobile={stackOnMobile}>
+              {cells}
+            </HorizontalScroller>
           ) : (
             <div className={gridClassName}>{cells}</div>
           )
