@@ -75,10 +75,12 @@ export function FeatureBook({
         className="absolute inset-0 z-10 sm:hidden"
       />
 
-      {/* On phones this block overlays the lower cover (pulled up with a scrim);
-          from sm up it's the side column. pointer-events-none on mobile lets taps
-          fall through to the stretched link, except the Fave, which re-enables. */}
-      <div className="relative z-20 flex min-w-0 flex-1 flex-col justify-center gap-3 p-4 max-sm:pointer-events-none max-sm:-mt-40 max-sm:bg-gradient-to-t max-sm:from-black max-sm:via-black/85 max-sm:to-transparent max-sm:pt-24 sm:p-8">
+      {/* On phones this block is pinned to the bottom of the cover (absolute, so
+          the card height stays the cover's — no black band spilling below) and
+          overlays the art under a scrim. From sm up it's the side column.
+          pointer-events-none on mobile lets taps fall through to the stretched
+          link, except the Fave, which re-enables. */}
+      <div className="relative z-20 flex min-w-0 flex-1 flex-col justify-center gap-3 p-4 max-sm:pointer-events-none max-sm:absolute max-sm:inset-x-0 max-sm:bottom-0 max-sm:bg-gradient-to-t max-sm:from-black max-sm:via-black/85 max-sm:to-transparent max-sm:pt-16 sm:p-8">
         {book.creatorName && (
           <p className="text-primary truncate text-xs font-bold tracking-widest uppercase">
             {book.creatorName}
@@ -92,11 +94,12 @@ export function FeatureBook({
             {book.title}
           </h2>
         </Link>
-        {/* Save — in the text flow directly under the title. self-start so it
-            keeps its natural width instead of stretching the column. Re-enables
-            pointer events + lifts above the stretched link so it stays tappable. */}
+        {/* Save — on phones it's lifted out of the column to the card's lower-
+            right corner, across from the genre; from sm up it sits in the text
+            flow under the title (self-start). Re-enables pointer events + lifts
+            above the stretched link so it stays tappable. */}
         {saveSlot && (
-          <div className="relative z-30 self-start max-sm:pointer-events-auto">
+          <div className="z-30 max-sm:pointer-events-auto max-sm:absolute max-sm:right-4 max-sm:bottom-4 sm:relative sm:self-start">
             {saveSlot}
           </div>
         )}
@@ -105,7 +108,7 @@ export function FeatureBook({
         <TaxonomyRow
           genres={book.genres}
           format={book.format}
-          className="max-sm:[&>*:nth-child(n+2)]:hidden"
+          className="max-sm:[&>*:nth-child(n+2)]:hidden max-sm:pr-14"
         />
         {/* The blurb is room-permitting: hidden in the tight phone overlay, back
             from sm up. On phones the whole card taps through to the book. */}
