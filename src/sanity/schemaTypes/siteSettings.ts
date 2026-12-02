@@ -321,6 +321,21 @@ export default defineType({
           description: "Tokens: {name}, {issue}, {note}.",
         }),
         defineField({
+          name: "ragClaimSubject",
+          title: "Rag — claim your credit — subject",
+          type: "string",
+          description:
+            "Sent when a non-creator contributor is pulled into an issue. Tokens: {issue}.",
+        }),
+        defineField({
+          name: "ragClaimBody",
+          title: "Rag — claim your credit — body",
+          type: "text",
+          rows: 8,
+          description:
+            "The claim-link email for a contributor who isn’t an ND Riot creator yet. Tokens: {issue}, {link}.",
+        }),
+        defineField({
           name: "bookSubmitSubject",
           title: "Comic submitted — subject",
           type: "string",

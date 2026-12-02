@@ -1248,6 +1248,8 @@ export type SiteSettings = {
     ragResubmitBody?: string;
     ragDeclinedSubject?: string;
     ragDeclinedBody?: string;
+    ragClaimSubject?: string;
+    ragClaimBody?: string;
     bookSubmitSubject?: string;
     bookSubmitBody?: string;
     stripSubmitSubject?: string;

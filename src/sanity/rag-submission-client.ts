@@ -63,3 +63,33 @@ export async function getSubmissionForDecision(
 export async function setSubmissionStatus(id: string, status: string): Promise<void> {
   await getSubmissionClient().patch(id).set({ status }).commit()
 }
+
+export interface AcceptedRagSubmission {
+  _id: string
+  creatorId: string | null
+  creatorName: string | null
+  submitterName: string | null
+  submitterEmail: string | null
+}
+
+/**
+ * Every accepted submission for an issue — read by the "assemble contributors"
+ * admin route to build the issue's contributor list + mint claim links. A
+ * submission with a `creatorId` is already an ND Riot creator; one without is a
+ * community member who gets a claim link to become one.
+ */
+export async function getAcceptedSubmissionsForIssue(
+  issueId: string,
+): Promise<AcceptedRagSubmission[]> {
+  try {
+    return (
+      (await getSubmissionClient().fetch<AcceptedRagSubmission[]>(
+        `*[_type=="ragSubmission" && status=="accepted" && issueId==$id]{_id,creatorId,creatorName,submitterName,submitterEmail}`,
+        { id: issueId },
+      )) ?? []
+    )
+  } catch (cause) {
+    console.error('[rag-submission] accepted-for-issue read failed', cause)
+    return []
+  }
+}

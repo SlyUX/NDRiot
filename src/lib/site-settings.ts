@@ -646,6 +646,8 @@ export type NotificationsSettings = {
   ragResubmitBody: string;
   ragDeclinedSubject: string;
   ragDeclinedBody: string;
+  ragClaimSubject: string;
+  ragClaimBody: string;
   bookSubmitSubject: string;
   bookSubmitBody: string;
   stripSubmitSubject: string;
@@ -1189,6 +1191,16 @@ const DEFAULTS: SiteSettings = {
       "Thanks for submitting to {issue}. It’s not the right fit for this issue, but we’d genuinely welcome your work on a future one.",
       "",
       "{note}",
+      "— ND Riot",
+    ].join("\n"),
+    ragClaimSubject: "You’re in {issue} — claim your credit",
+    ragClaimBody: [
+      "Great news — your work is in {issue}, the ND Riot Rag.",
+      "",
+      "Claim your contributor credit so the issue shows on your ND Riot profile. Open the link, sign in with Google, and set up a quick creator profile if you don’t have one yet:",
+      "",
+      "{link}",
+      "",
       "— ND Riot",
     ].join("\n"),
     bookSubmitSubject: "We received your comic submission",

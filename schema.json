@@ -7650,6 +7650,20 @@
               },
               "optional": true
             },
+            "ragClaimSubject": {
+              "type": "objectAttribute",
+              "value": {
+                "type": "string"
+              },
+              "optional": true
+            },
+            "ragClaimBody": {
+              "type": "objectAttribute",
+              "value": {
+                "type": "string"
+              },
+              "optional": true
+            },
             "bookSubmitSubject": {
               "type": "objectAttribute",
               "value": {

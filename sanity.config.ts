@@ -18,6 +18,7 @@ import {
   ResolveReportAction,
 } from "./src/sanity/actions/message-moderation";
 import { ResolveForumReportAction } from "./src/sanity/actions/forum-moderation";
+import { AssembleRagContributorsAction } from "./src/sanity/actions/rag-assemble";
 import { metricsTool } from "./src/sanity/tools/metrics";
 import { projectId, dataset, apiVersion } from "./src/sanity/env";
 
@@ -78,6 +79,8 @@ export default defineConfig([
         if (schemaType === "creator") return [...prev, ResendCreatorLiveAction];
         if (schemaType === "noiseIssue")
           return [...prev, PreviewNoiseAction, SendNoiseAction];
+        if (schemaType === "ragIssue")
+          return [...prev, AssembleRagContributorsAction];
         return prev;
       },
     },
