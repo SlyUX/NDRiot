@@ -218,7 +218,7 @@ export function UserNav({
       <nav
         aria-label="Your dashboard"
         className={cn(
-          "border-primary/40 bg-app-nav fixed bottom-3 left-1/2 z-40 grid w-[360px] max-w-[calc(100vw-1.5rem)] -translate-x-1/2 items-end rounded-full border px-2 shadow-[0_2px_20px_rgba(0,0,0,0.6)] md:hidden",
+          "border-primary/40 bg-app-nav fixed bottom-[17px] left-1/2 z-40 grid w-[360px] max-w-[calc(100vw-1.5rem)] -translate-x-1/2 items-end rounded-full border px-2 shadow-[0_2px_20px_rgba(0,0,0,0.6)] md:hidden",
           items.length >= 6
             ? "grid-cols-6"
             : items.length === 5
