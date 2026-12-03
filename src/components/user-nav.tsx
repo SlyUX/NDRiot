@@ -209,8 +209,8 @@ export function UserNav({
         </nav>
       </div>
 
-      {/* Phones: fixed rounded island, centered and sized to its content (w-fit)
-          rather than spanning the width, floating clear of rounded device corners
+      {/* Phones: fixed rounded island, centered at a fixed 360px width (capped to
+          the viewport on very narrow screens), floating clear of rounded device corners
           (esp. iOS). --app-nav is an opaque deep magenta (brand pink darkened) so
           the island reads as a pink app-layer surface but stays legible over
           scrolling content — a translucent pink tint failed that. Contrast
@@ -218,7 +218,7 @@ export function UserNav({
       <nav
         aria-label="Your dashboard"
         className={cn(
-          "border-primary/40 bg-app-nav fixed bottom-3 left-1/2 z-40 grid w-fit -translate-x-1/2 items-end rounded-full border px-2 shadow-[0_2px_20px_rgba(0,0,0,0.6)] md:hidden",
+          "border-primary/40 bg-app-nav fixed bottom-3 left-1/2 z-40 grid w-[360px] max-w-[calc(100vw-1.5rem)] -translate-x-1/2 items-end rounded-full border px-2 shadow-[0_2px_20px_rgba(0,0,0,0.6)] md:hidden",
           items.length >= 6
             ? "grid-cols-6"
             : items.length === 5
